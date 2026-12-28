@@ -1,24 +1,73 @@
 
-import React from 'react';
-import { Project } from '../types';
-import { Plus, Clock, CheckCircle2, Layout, BookOpen, Users, Target, TrendingUp, AlertTriangle, Share2, Download } from 'lucide-react';
+import React, { useState } from 'react';
+import { AppView, Project } from '../types';
+import {
+  Plus,
+  Clock,
+  CheckCircle2,
+  Layout,
+  BookOpen,
+  Users,
+  Target,
+  TrendingUp,
+  AlertTriangle,
+  Share2,
+  Download,
+  Search,
+  Trash2,
+  ArrowRight,
+  FileText,
+  ListChecks,
+  MessageSquare
+} from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
 import { downloadProjectSummaryReport, shareProjectSummary } from '../services/exportService';
+import { toast } from '../services/toastService';
 
 interface Props {
   projects: Project[];
   selectedProjectId: string | null;
   onSelectProject: (id: string) => void;
   onNewProject: () => void;
+  onNavigate?: (view: AppView) => void;
+  onDeleteProject?: (id: string) => void;
 }
 
-const ProjectDashboard: React.FC<Props> = ({ projects, selectedProjectId, onSelectProject, onNewProject }) => {
+const ProjectDashboard: React.FC<Props> = ({
+  projects,
+  selectedProjectId,
+  onSelectProject,
+  onNewProject,
+  onNavigate,
+  onDeleteProject,
+}) => {
+  const [searchQuery, setSearchQuery] = useState('');
+  const filteredProjects = projects.filter(p => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return true;
+    return (
+      p.title.toLowerCase().includes(q) ||
+      p.problemStatement?.toLowerCase().includes(q) ||
+      p.status.toLowerCase().includes(q)
+    );
+  });
+
   const data = [
     { name: 'Ph 1', progress: 100 },
     { name: 'Ph 2', progress: 75 },
     { name: 'Ph 3', progress: 30 },
     { name: 'Ph 4', progress: 0 },
   ];
+
+  // Calculate completed documentation sections across all projects
+  const totalDocSections = projects.length * 3;
+  const completedDocSections = projects.reduce((count, p) => {
+    let done = 0;
+    if (p.abstract && p.abstract.trim().length > 0) done += 1;
+    if (p.prd && p.prd.trim().length > 0) done += 1;
+    if (p.designDoc && p.designDoc.trim().length > 0) done += 1;
+    return count + done;
+  }, 0);
 
   // Calculate task statistics for selected project
   const selectedProject = projects.find(p => p.id === selectedProjectId);
@@ -68,22 +117,105 @@ const ProjectDashboard: React.FC<Props> = ({ projects, selectedProjectId, onSele
       {selectedProject && (
         <div className="bg-white dark:bg-gray-800 p-6 rounded-3xl border border-slate-200 dark:border-gray-700 shadow-sm flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div>
-            <h3 className="text-lg font-bold text-slate-800">Project Summary</h3>
-            <p className="text-sm text-slate-500">Share a quick status update with your team.</p>
+            <h3 className="text-lg font-bold text-slate-800 dark:text-white">Project Summary</h3>
+            <p className="text-sm text-slate-500 dark:text-gray-300">Share a quick status update with your team.</p>
           </div>
           <div className="flex items-center gap-3">
             <button
-              onClick={() => shareProjectSummary(selectedProject)}
-              className="flex items-center gap-2 px-4 py-2 rounded-xl border border-slate-200 text-slate-600 text-sm font-semibold hover:border-indigo-200"
+              onClick={() => {
+                shareProjectSummary(selectedProject)
+                  .then(() => toast.success('Project summary shared / copied!'))
+                  .catch(() => {});
+              }}
+              className="flex items-center gap-2 px-4 py-2 rounded-xl border border-slate-200 dark:border-gray-600 text-slate-600 dark:text-gray-200 text-sm font-semibold hover:border-indigo-200 dark:hover:border-indigo-500 transition-colors"
             >
               <Share2 size={16} /> Share Summary
             </button>
             <button
-              onClick={() => downloadProjectSummaryReport(selectedProject)}
-              className="flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700"
+              onClick={() => {
+                downloadProjectSummaryReport(selectedProject);
+                toast.success('Summary report downloaded');
+              }}
+              className="flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 transition-colors"
             >
               <Download size={16} /> Download Report
             </button>
+          </div>
+        </div>
+      )}
+
+      {/* Quick-Jump Real-Time Workflow Stepper */}
+      {selectedProject && onNavigate && (
+        <div className="bg-white dark:bg-gray-800 p-5 rounded-3xl border border-slate-200 dark:border-gray-700 shadow-sm">
+          <div className="flex items-center justify-between mb-4">
+            <h4 className="text-xs font-bold uppercase tracking-widest text-slate-400">
+              Live Project Workflow — Jump to Stage
+            </h4>
+            <span className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 capitalize">
+              Current: {selectedProject.status}
+            </span>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+            {[
+              {
+                view: 'guidance' as AppView,
+                label: 'Tech Guidance',
+                icon: BookOpen,
+                meta: `${selectedProject.techStack?.length || 0} stack items`,
+                done: (selectedProject.techStack?.length || 0) > 0,
+              },
+              {
+                view: 'docs' as AppView,
+                label: 'Documentation',
+                icon: FileText,
+                meta: `${[selectedProject.abstract, selectedProject.prd, selectedProject.designDoc].filter(Boolean).length}/3 docs`,
+                done: [selectedProject.abstract, selectedProject.prd, selectedProject.designDoc].filter(Boolean).length === 3,
+              },
+              {
+                view: 'tasks' as AppView,
+                label: 'Task Manager',
+                icon: ListChecks,
+                meta: `${taskStats?.completed || 0}/${taskStats?.total || 0} done`,
+                done: Boolean(taskStats && taskStats.total > 0 && taskStats.completed === taskStats.total),
+              },
+              {
+                view: 'collaboration' as AppView,
+                label: 'Team Space',
+                icon: Users,
+                meta: `${selectedProject.roadmap?.length || 0} milestones`,
+                done: (selectedProject.roadmap?.length || 0) > 0,
+              },
+              {
+                view: 'viva' as AppView,
+                label: 'Viva Prep',
+                icon: MessageSquare,
+                meta: 'AI Q&A Defense',
+                done: Boolean(localStorage.getItem(`ppp_viva_${selectedProject.id}`)),
+              },
+            ].map(stage => (
+              <button
+                key={stage.view}
+                onClick={() => onNavigate(stage.view)}
+                className={`group flex flex-col items-start p-4 rounded-2xl border text-left transition-all hover:shadow-md ${
+                  stage.done
+                    ? 'border-emerald-200 dark:border-emerald-800/70 bg-emerald-50/40 dark:bg-emerald-950/20'
+                    : 'border-slate-200 dark:border-gray-700 bg-slate-50/50 dark:bg-gray-900/40 hover:border-indigo-300 dark:hover:border-indigo-500'
+                }`}
+              >
+                <div className="w-full flex items-center justify-between mb-2">
+                  <stage.icon
+                    size={18}
+                    className={stage.done ? 'text-emerald-600 dark:text-emerald-400' : 'text-indigo-600 dark:text-indigo-400'}
+                  />
+                  <ArrowRight
+                    size={14}
+                    className="text-slate-300 group-hover:text-indigo-500 group-hover:translate-x-0.5 transition-all"
+                  />
+                </div>
+                <span className="text-sm font-bold text-slate-800 dark:text-white">{stage.label}</span>
+                <span className="text-[11px] text-slate-500 dark:text-gray-400 mt-0.5">{stage.meta}</span>
+              </button>
+            ))}
           </div>
         </div>
       )}
@@ -100,7 +232,7 @@ const ProjectDashboard: React.FC<Props> = ({ projects, selectedProjectId, onSele
             <span className="text-slate-500 dark:text-gray-300 text-sm font-medium">Docs Completed</span>
             <div className="bg-indigo-50 text-indigo-600 p-2 rounded-lg"><BookOpen size={20} /></div>
           </div>
-          <p className="text-3xl font-bold text-slate-800 dark:text-white">2 / {projects.length * 3}</p>
+          <p className="text-3xl font-bold text-slate-800 dark:text-white">{completedDocSections} / {totalDocSections}</p>
         </div>
         <div className="bg-white dark:bg-gray-800 p-6 rounded-3xl border border-slate-200 dark:border-gray-700 shadow-sm">
           <div className="flex items-center justify-between mb-4">
@@ -113,42 +245,80 @@ const ProjectDashboard: React.FC<Props> = ({ projects, selectedProjectId, onSele
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         <div className="bg-white dark:bg-gray-800 p-8 rounded-3xl border border-slate-200 dark:border-gray-700 shadow-sm">
-          <div className="flex items-center justify-between mb-8">
+          <div className="flex items-center justify-between mb-4">
             <h3 className="text-xl font-bold text-slate-800 dark:text-white">Recent Projects</h3>
-            <button onClick={onNewProject} className="text-indigo-600 font-semibold text-sm hover:underline flex items-center gap-1">
+            <button onClick={onNewProject} className="text-indigo-600 dark:text-indigo-400 font-semibold text-sm hover:underline flex items-center gap-1">
               <Plus size={16} /> New Idea
             </button>
           </div>
+          <div className="relative mb-5">
+            <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search projects by title, problem, or status..."
+              className="w-full pl-9 pr-4 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-gray-700 bg-slate-50 dark:bg-gray-900 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-200 dark:focus:ring-indigo-800"
+            />
+          </div>
           <div className="space-y-4">
-            {projects.map((project) => (
+            {filteredProjects.length === 0 && (
+              <p className="text-sm text-slate-400 text-center py-8">
+                No projects match "{searchQuery}".
+              </p>
+            )}
+            {filteredProjects.map((project) => {
+              const totalTasks = project.tasks?.length || 0;
+              const doneTasks = project.tasks?.filter(t => t.status === 'done').length || 0;
+              const pct = totalTasks > 0 ? Math.round((doneTasks / totalTasks) * 100) : 0;
+              return (
               <div 
                 key={project.id}
                 onClick={() => onSelectProject(project.id)}
-                className={`p-5 rounded-2xl border transition-all cursor-pointer ${
+                className={`p-5 rounded-2xl border transition-all cursor-pointer group ${
                   selectedProjectId === project.id 
-                    ? 'border-indigo-500 bg-indigo-50/50 shadow-md shadow-indigo-100' 
-                    : 'border-slate-100 hover:border-slate-300 bg-slate-50/30'
+                    ? 'border-indigo-500 bg-indigo-50/50 dark:bg-indigo-950/30 shadow-md shadow-indigo-100 dark:shadow-none' 
+                    : 'border-slate-100 dark:border-gray-700 hover:border-slate-300 dark:hover:border-gray-500 bg-slate-50/30 dark:bg-gray-900/40'
                 }`}
               >
-                <div className="flex items-start justify-between">
-                  <div>
-                    <h4 className="font-bold text-slate-800 mb-1">{project.title}</h4>
-                    <p className="text-xs text-slate-500 line-clamp-1">{project.problemStatement}</p>
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <h4 className="font-bold text-slate-800 dark:text-white mb-1 truncate">{project.title}</h4>
+                    <p className="text-xs text-slate-500 dark:text-gray-400 line-clamp-1">{project.problemStatement}</p>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 shrink-0">
                      <span className={`text-[10px] uppercase font-bold px-2 py-1 rounded-full ${
-                       project.status === 'implementation' ? 'bg-indigo-100 text-indigo-700' : 'bg-slate-100 text-slate-600'
+                       project.status === 'implementation' ? 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/50 dark:text-indigo-300' : 'bg-slate-100 text-slate-600 dark:bg-gray-700 dark:text-gray-300'
                      }`}>
                        {project.status}
                      </span>
+                     {onDeleteProject && (
+                       <button
+                         onClick={(e) => {
+                           e.stopPropagation();
+                           if (window.confirm(`Delete "${project.title}"? This cannot be undone.`)) {
+                             onDeleteProject(project.id);
+                           }
+                         }}
+                         className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-900/30 opacity-0 group-hover:opacity-100 transition-all"
+                         aria-label={`Delete ${project.title}`}
+                         title="Delete project"
+                       >
+                         <Trash2 size={14} />
+                       </button>
+                     )}
                   </div>
                 </div>
-                <div className="mt-4 flex items-center gap-4 text-xs text-slate-400">
-                  <div className="flex items-center gap-1"><Clock size={12} /> 2 days ago</div>
-                  <div className="flex items-center gap-1"><CheckCircle2 size={12} className="text-emerald-500" /> 60% Done</div>
+                <div className="mt-4 flex items-center gap-4 text-xs text-slate-400 dark:text-gray-400">
+                  <div className="flex items-center gap-1"><Clock size={12} /> {project.roadmap?.length || 0} milestones</div>
+                  <div className="flex items-center gap-1">
+                    <CheckCircle2 size={12} className="text-emerald-500" />
+                    {totalTasks > 0 ? `${pct}% Done (${doneTasks}/${totalTasks})` : 'No tasks yet'}
+                  </div>
                 </div>
               </div>
-            ))}
+              );
+            })}
           </div>
         </div>
 

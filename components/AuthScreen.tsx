@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { GraduationCap, LogIn, UserPlus, AlertTriangle } from 'lucide-react';
 import { AcademicLevel, AppUser } from '../types';
 import { loginUser, signUpUser } from '../services/authService';
+import pppLogo from '../ppp_logo.png';
 
 interface Props {
   onAuthenticated: (user: AppUser) => void;
@@ -50,7 +51,7 @@ const AuthScreen: React.FC<Props> = ({ onAuthenticated }) => {
         <div className="flex items-center gap-3 mb-6">
           <div className="p-1 rounded-2xl bg-white flex items-center justify-center">
             <img
-              src="/ppp_logo.png"
+              src={pppLogo}
               alt="Plan Panni Pannuvom"
               className="w-14 h-14 object-contain"
               onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }}

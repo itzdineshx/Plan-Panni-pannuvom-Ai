@@ -1,5 +1,5 @@
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { 
   LayoutDashboard, 
   Lightbulb, 
@@ -16,9 +16,12 @@ import {
   LogOut,
   UserRound,
   Moon,
-  Sun
+  Sun,
+  CheckCheck,
+  Trash2
 } from 'lucide-react';
-import { AppView, Project, AppUser } from './types';
+import { AppView, Project, AppUser, AppNotification } from './types';
+import pppLogo from './ppp_logo.png';
 import ProjectDashboard from './components/ProjectDashboard';
 import IdeationWizard from './components/IdeationWizard';
 import GuidancePanel from './components/GuidancePanel';
@@ -29,8 +32,20 @@ import AIChatbot from './components/AIChatbot';
 import TaskManager from './components/TaskManager';
 import AuthScreen from './components/AuthScreen';
 import ProfileModal from './components/ProfileModal';
+import ToastContainer from './components/ToastContainer';
+import { toast } from './services/toastService';
 import { getCurrentUser, getUsers, logoutUser } from './services/authService';
-import { requestNotificationPermission } from './services/notificationService';
+import {
+  requestNotificationPermission,
+  subscribeNotifications,
+  checkTaskAlerts,
+  checkMilestoneAlerts,
+  checkDeadlineReminders,
+  markAsRead,
+  markAllAsRead,
+  dismissNotification,
+  clearAllNotifications
+} from './services/notificationService';
 import { useTheme } from './components/ThemeContext';
 
 const App: React.FC = () => {
@@ -42,7 +57,78 @@ const App: React.FC = () => {
   const [teamMembers, setTeamMembers] = useState<AppUser[]>(getUsers());
   const [showProfile, setShowProfile] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [notifications, setNotifications] = useState<AppNotification[]>([]);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const headerMenusRef = useRef<HTMLDivElement>(null);
   const { theme, toggleTheme } = useTheme();
+
+  const unreadCount = notifications.filter(n => !n.read).length;
+
+  useEffect(() => {
+    const unsubscribe = subscribeNotifications(setNotifications);
+    return unsubscribe;
+  }, []);
+
+  // Close open header dropdowns on outside click or Escape key
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (headerMenusRef.current && !headerMenusRef.current.contains(event.target as Node)) {
+        setNotificationsOpen(false);
+        setUserMenuOpen(false);
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setNotificationsOpen(false);
+        setUserMenuOpen(false);
+        setMobileNavOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!currentUser) return;
+    requestNotificationPermission();
+  }, [currentUser?.id]);
+
+  // Real-time cross-tab sync for projects and team members
+  useEffect(() => {
+    if (!currentUser) return;
+    const projectsKey = `Plan Panni Pannuvom_projects_${currentUser.id}`;
+    const handleStorage = (event: StorageEvent) => {
+      if (event.key === projectsKey && event.newValue) {
+        try {
+          setProjects(JSON.parse(event.newValue));
+          toast.info('Synced project updates from another tab');
+        } catch {
+          // Ignore malformed storage data
+        }
+      }
+      if (event.key === 'Plan Panni Pannuvom_users') {
+        setTeamMembers(getUsers());
+      }
+    };
+    window.addEventListener('storage', handleStorage);
+    return () => window.removeEventListener('storage', handleStorage);
+  }, [currentUser?.id]);
+
+  useEffect(() => {
+    if (!selectedProject) return;
+    if (selectedProject.tasks?.length) {
+      checkTaskAlerts(selectedProject.tasks);
+      checkDeadlineReminders(selectedProject.tasks);
+    }
+    if (selectedProject.roadmap?.length) {
+      checkMilestoneAlerts(selectedProject.roadmap);
+    }
+  }, [selectedProject]);
 
   const selectedProject = projects.find(p => p.id === selectedProjectId);
 
@@ -50,18 +136,48 @@ const App: React.FC = () => {
     setProjects(prev => [...prev, newProject]);
     setSelectedProjectId(newProject.id);
     setActiveView('dashboard');
+    toast.success(`Created "${newProject.title}"`);
   };
 
   const handleUpdateProject = (updatedProject: Project) => {
     setProjects(prev => prev.map(p => p.id === updatedProject.id ? updatedProject : p));
   };
 
+  const handleDeleteProject = (projectId: string) => {
+    const target = projects.find(p => p.id === projectId);
+    setProjects(prev => prev.filter(p => p.id !== projectId));
+    if (selectedProjectId === projectId) {
+      setSelectedProjectId(null);
+      setActiveView('dashboard');
+    }
+    if (target) {
+      toast.info(`Removed "${target.title}"`);
+    }
+  };
+
   useEffect(() => {
     if (!currentUser) return;
     const stored = localStorage.getItem(`Plan Panni Pannuvom_projects_${currentUser.id}`);
-    setProjects(stored ? JSON.parse(stored) : []);
-    setSelectedProjectId(null);
+    const parsed: Project[] = stored ? JSON.parse(stored) : [];
+    setProjects(parsed);
+    const lastId = localStorage.getItem(`ppp_last_project_${currentUser.id}`);
+    if (lastId && parsed.some(p => p.id === lastId)) {
+      setSelectedProjectId(lastId);
+    } else if (parsed.length > 0) {
+      setSelectedProjectId(parsed[0].id);
+    } else {
+      setSelectedProjectId(null);
+    }
   }, [currentUser?.id]);
+
+  useEffect(() => {
+    if (!currentUser) return;
+    if (selectedProjectId) {
+      localStorage.setItem(`ppp_last_project_${currentUser.id}`, selectedProjectId);
+    } else {
+      localStorage.removeItem(`ppp_last_project_${currentUser.id}`);
+    }
+  }, [selectedProjectId, currentUser?.id]);
 
   useEffect(() => {
     if (!currentUser) return;
@@ -88,16 +204,27 @@ const App: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-gray-900 flex overflow-hidden">
+      {/* Mobile sidebar backdrop */}
+      {mobileNavOpen && (
+        <div
+          className="fixed inset-0 bg-black/40 z-40 md:hidden"
+          onClick={() => setMobileNavOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+
       {/* Sidebar */}
       <aside 
         className={`${
           sidebarOpen ? 'w-72' : 'w-20'
-        } transition-all duration-300 bg-white dark:bg-black border-r border-slate-200 dark:border-gray-700 flex flex-col z-50`}
+        } ${
+          mobileNavOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'
+        } fixed md:static inset-y-0 left-0 transition-all duration-300 bg-white dark:bg-black border-r border-slate-200 dark:border-gray-700 flex flex-col z-50`}
       >
         <div className="p-6 flex items-center gap-3 border-b border-slate-100 dark:border-gray-700">
           <div className="p-1 rounded-lg bg-white">
             <img
-              src="/ppp_logo.png"
+              src={pppLogo}
               alt="Plan Panni Pannuvom"
               className="w-12 h-12 object-contain"
               onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }}
@@ -113,7 +240,12 @@ const App: React.FC = () => {
           {menuItems.map((item) => (
             <button
               key={item.id}
-              onClick={() => !item.disabled && setActiveView(item.id as AppView)}
+              onClick={() => {
+                if (!item.disabled) {
+                  setActiveView(item.id as AppView);
+                  setMobileNavOpen(false);
+                }
+              }}
               disabled={item.disabled}
               className={`w-full flex items-center gap-4 px-4 py-3 rounded-xl transition-all ${
                 activeView === item.id 
@@ -144,20 +276,42 @@ const App: React.FC = () => {
       {/* Main Content */}
       <main className="flex-1 flex flex-col h-screen overflow-hidden">
         {/* Header */}
-        <header className="h-20 bg-white dark:bg-black border-b border-slate-200 dark:border-gray-700 flex items-center justify-between px-8 shrink-0">
-          <div className="flex items-center gap-4">
-            <h2 className="text-xl font-semibold text-slate-800 dark:text-slate-200">
+        <header className="h-20 bg-white dark:bg-black border-b border-slate-200 dark:border-gray-700 flex items-center justify-between px-4 md:px-8 shrink-0">
+          <div className="flex items-center gap-3 md:gap-4 min-w-0">
+            <button
+              onClick={() => setMobileNavOpen(prev => !prev)}
+              className="p-2 md:hidden text-slate-500 dark:text-gray-400 hover:bg-slate-50 dark:hover:bg-gray-800 rounded-lg"
+              aria-label="Toggle navigation menu"
+            >
+              <Menu size={20} />
+            </button>
+            <h2 className="text-lg md:text-xl font-semibold text-slate-800 dark:text-slate-200 truncate">
               {menuItems.find(i => i.id === activeView)?.label}
             </h2>
             {selectedProject && (
-              <div className="flex items-center gap-2 px-3 py-1 bg-indigo-50 dark:bg-black border border-indigo-100 dark:border-gray-600 rounded-full">
-                <div className="w-2 h-2 rounded-full bg-indigo-500 dark:bg-white animate-pulse" />
-                <span className="text-sm font-medium text-indigo-700 dark:text-white">{selectedProject.title}</span>
+              <div className="hidden sm:flex items-center gap-2 px-3 py-1 bg-indigo-50 dark:bg-gray-900 border border-indigo-100 dark:border-gray-700 rounded-full max-w-[360px]">
+                <div className="w-2 h-2 rounded-full bg-indigo-500 dark:bg-emerald-400 animate-pulse shrink-0" />
+                <span className="text-sm font-medium text-indigo-700 dark:text-white truncate">{selectedProject.title}</span>
+                <select
+                  aria-label="Project status"
+                  value={selectedProject.status}
+                  onChange={(e) => {
+                    const nextStatus = e.target.value as Project['status'];
+                    handleUpdateProject({ ...selectedProject, status: nextStatus });
+                    toast.success(`Status updated to ${nextStatus}`);
+                  }}
+                  className="ml-1 text-[10px] font-bold uppercase tracking-wider bg-white dark:bg-black text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-gray-600 rounded-full px-2 py-0.5 cursor-pointer focus:outline-none"
+                >
+                  <option value="ideation">Ideation</option>
+                  <option value="planning">Planning</option>
+                  <option value="implementation">Implementation</option>
+                  <option value="documentation">Documentation</option>
+                </select>
               </div>
             )}
           </div>
           
-          <div className="flex items-center gap-6">
+          <div ref={headerMenusRef} className="flex items-center gap-3 md:gap-6 shrink-0">
             <button
               onClick={toggleTheme}
               className="p-2 text-slate-500 hover:bg-slate-50 dark:text-gray-400 dark:hover:bg-gray-800 rounded-lg transition-colors"
@@ -165,13 +319,95 @@ const App: React.FC = () => {
             >
               {theme === 'light' ? <Moon size={20} /> : <Sun size={20} />}
             </button>
-            <button
-              className="relative p-2 text-slate-500 hover:bg-slate-50 dark:text-gray-400 dark:hover:bg-gray-800 rounded-lg"
-              aria-label="Notifications"
-            >
-              <Bell size={20} />
-              <span className="absolute top-1 right-1 w-2 h-2 bg-rose-500 rounded-full border-2 border-white dark:border-black" />
-            </button>
+            <div className="relative">
+              <button
+                onClick={() => {
+                  setNotificationsOpen(prev => !prev);
+                  setUserMenuOpen(false);
+                }}
+                className="relative p-2 text-slate-500 hover:bg-slate-50 dark:text-gray-400 dark:hover:bg-gray-800 rounded-lg transition-colors"
+                aria-label="Notifications"
+              >
+                <Bell size={20} />
+                {unreadCount > 0 && (
+                  <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 flex items-center justify-center bg-rose-500 text-white text-[10px] font-bold rounded-full border-2 border-white dark:border-black">
+                    {unreadCount > 9 ? '9+' : unreadCount}
+                  </span>
+                )}
+              </button>
+
+              {notificationsOpen && (
+                <div className="absolute right-0 top-full mt-2 w-80 bg-white dark:bg-gray-900 border border-slate-200 dark:border-gray-700 rounded-2xl shadow-xl z-50 overflow-hidden">
+                  <div className="px-4 py-3 border-b border-slate-100 dark:border-gray-800 flex items-center justify-between">
+                    <span className="text-sm font-bold text-slate-800 dark:text-white">
+                      Notifications {unreadCount > 0 && `(${unreadCount})`}
+                    </span>
+                    <div className="flex items-center gap-2">
+                      {unreadCount > 0 && (
+                        <button
+                          onClick={markAllAsRead}
+                          className="text-xs text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1"
+                          title="Mark all as read"
+                        >
+                          <CheckCheck size={13} /> Read all
+                        </button>
+                      )}
+                      {notifications.length > 0 && (
+                        <button
+                          onClick={clearAllNotifications}
+                          className="text-xs text-slate-400 hover:text-rose-500 transition-colors"
+                          title="Clear all"
+                        >
+                          <Trash2 size={13} />
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                  <div className="max-h-80 overflow-y-auto divide-y divide-slate-100 dark:divide-gray-800">
+                    {notifications.length === 0 ? (
+                      <div className="px-4 py-8 text-center text-xs text-slate-400">
+                        You're all caught up! No active alerts.
+                      </div>
+                    ) : (
+                      notifications.slice(0, 20).map(n => (
+                        <div
+                          key={n.id}
+                          onClick={() => markAsRead(n.id)}
+                          className={`px-4 py-3 cursor-pointer transition-colors hover:bg-slate-50 dark:hover:bg-gray-800 ${
+                            !n.read ? 'bg-indigo-50/40 dark:bg-indigo-950/30' : ''
+                          }`}
+                        >
+                          <div className="flex items-start justify-between gap-2">
+                            <p className={`text-xs font-semibold ${
+                              n.type === 'overdue'
+                                ? 'text-rose-600 dark:text-rose-400'
+                                : n.type === 'critical-path'
+                                  ? 'text-amber-600 dark:text-amber-400'
+                                  : 'text-slate-800 dark:text-white'
+                            }`}>
+                              {n.title}
+                            </p>
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                dismissNotification(n.id);
+                              }}
+                              className="text-slate-400 hover:text-slate-600 dark:hover:text-gray-200 shrink-0"
+                              aria-label="Dismiss notification"
+                            >
+                              <X size={12} />
+                            </button>
+                          </div>
+                          <p className="text-xs text-slate-600 dark:text-gray-300 mt-1 leading-relaxed">
+                            {n.message}
+                          </p>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
             <div className="relative flex items-center gap-3 pl-6 border-l border-slate-200">
               <div className="text-right hidden md:block">
                 <p className="text-sm font-semibold text-slate-800 dark:text-white">{currentUser.fullName}</p>
@@ -216,12 +452,14 @@ const App: React.FC = () => {
         </header>
 
         {/* View Content */}
-        <div className="flex-1 overflow-y-auto p-8 scroll-smooth bg-white dark:bg-gray-800">
+        <div className="flex-1 overflow-y-auto p-4 md:p-8 scroll-smooth bg-slate-50/50 dark:bg-gray-900">
           {activeView === 'dashboard' && (
             <ProjectDashboard 
               projects={projects} 
               onSelectProject={setSelectedProjectId} 
               onNewProject={() => setActiveView('ideation')}
+              onNavigate={setActiveView}
+              onDeleteProject={handleDeleteProject}
               selectedProjectId={selectedProjectId}
             />
           )}
@@ -265,6 +503,7 @@ const App: React.FC = () => {
       </main>
       {/* AI Chatbot Floating Button + Full-page Overlay */}
       <AIChatbot project={selectedProject} />
+      <ToastContainer />
       {showProfile && (
         <ProfileModal
           user={currentUser}

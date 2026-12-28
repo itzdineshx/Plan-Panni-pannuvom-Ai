@@ -16,8 +16,33 @@ import {
 } from 'lucide-react';
 import { geminiService } from '../services/geminiService';
 
-// In-memory cache keyed by project id
-const vivaCache = new Map<string, VivaQuestion[]>();
+// LocalStorage-backed cache keyed by project id
+const getVivaCacheKey = (projectId: string) => `ppp_viva_${projectId}`;
+
+function readVivaCache(projectId: string): VivaQuestion[] | null {
+  try {
+    const raw = localStorage.getItem(getVivaCacheKey(projectId));
+    return raw ? (JSON.parse(raw) as VivaQuestion[]) : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeVivaCache(projectId: string, questions: VivaQuestion[]): void {
+  try {
+    localStorage.setItem(getVivaCacheKey(projectId), JSON.stringify(questions));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+function removeVivaCache(projectId: string): void {
+  try {
+    localStorage.removeItem(getVivaCacheKey(projectId));
+  } catch {
+    // Ignore storage errors
+  }
+}
 
 interface Props {
   project: Project;
@@ -26,26 +51,33 @@ interface Props {
 const VivaPrepPanel: React.FC<Props> = ({ project }) => {
   const [questions, setQuestions] = useState<VivaQuestion[]>([]);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [expandedIndex, setExpandedIndex] = useState<number | null>(null);
   const [fromCache, setFromCache] = useState(false);
   const hasFetchedRef = useRef(false);
 
   const fetchQuestions = async (forceRegenerate = false) => {
-    // Serve from cache unless explicitly regenerating
-    if (!forceRegenerate && vivaCache.has(project.id)) {
-      setQuestions(vivaCache.get(project.id)!);
-      setFromCache(true);
-      return;
+    // Serve from localStorage cache unless explicitly regenerating
+    if (!forceRegenerate) {
+      const cached = readVivaCache(project.id);
+      if (cached && cached.length > 0) {
+        setQuestions(cached);
+        setFromCache(true);
+        setError(null);
+        return;
+      }
     }
 
     setLoading(true);
     setFromCache(false);
+    setError(null);
     try {
       const q = await geminiService.generateVivaPrep(project);
       setQuestions(q);
-      vivaCache.set(project.id, q); // store in cache
-    } catch (error) {
-      console.error(error);
+      writeVivaCache(project.id, q);
+    } catch (err: any) {
+      console.error(err);
+      setError(err?.message || 'Failed to generate viva questions. Please check your API key and try again.');
     } finally {
       setLoading(false);
     }
@@ -57,9 +89,10 @@ const VivaPrepPanel: React.FC<Props> = ({ project }) => {
   };
 
   const handleClearCache = () => {
-    vivaCache.delete(project.id);
+    removeVivaCache(project.id);
     setQuestions([]);
     setFromCache(false);
+    setError(null);
     setExpandedIndex(null);
   };
 
@@ -105,6 +138,19 @@ const VivaPrepPanel: React.FC<Props> = ({ project }) => {
           )}
         </div>
       </div>
+
+      {error && (
+        <div className="bg-rose-50 dark:bg-rose-900/20 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 px-6 py-4 rounded-2xl flex items-center justify-between gap-4">
+          <p className="text-sm font-medium">{error}</p>
+          <button
+            onClick={handleRegenerate}
+            disabled={loading}
+            className="shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-semibold hover:bg-rose-700 transition-colors"
+          >
+            <RefreshCcw size={14} /> Retry
+          </button>
+        </div>
+      )}
 
       {loading && questions.length === 0 ? (
         <div className="bg-white dark:bg-gray-200 p-20 rounded-[32px] border border-slate-200 dark:border-gray-300 flex flex-col items-center justify-center">

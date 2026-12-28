@@ -5,7 +5,16 @@ const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY || '';
 const OPENROUTER_BASE_URL = 'https://openrouter.ai/api/v1/chat/completions';
 const MODEL = 'google/gemini-2.0-flash-001';
 
+function ensureApiKey(): void {
+  if (!OPENROUTER_API_KEY.trim()) {
+    throw new Error(
+      'Missing OpenRouter API key. Add VITE_OPENROUTER_API_KEY=your_key to .env.local and restart the dev server.'
+    );
+  }
+}
+
 async function chatCompletion(systemPrompt: string, userPrompt: string, json = true): Promise<string> {
+  ensureApiKey();
   const body: any = {
     model: MODEL,
     messages: [
@@ -444,6 +453,7 @@ DOCUMENT STRUCTURE (follow this EXACTLY):
     messages: { role: 'user' | 'assistant'; content: string }[],
     projectContext?: Partial<Project> | null
   ): Promise<string> {
+    ensureApiKey();
     const systemPrompt = `You are Plan Panni Pannuvom AI — an expert academic project assistant. You help students with project planning, research guidance, technical decisions, debugging, documentation, and viva preparation.
 
 ${projectContext ? `

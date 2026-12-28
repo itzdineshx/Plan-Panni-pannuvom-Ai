@@ -10,10 +10,14 @@ import {
   FileCheck,
   Type,
   Paperclip,
-  Trash2
+  Trash2,
+  Pencil,
+  Eye,
+  Check
 } from 'lucide-react';
 import { uploadFile, getAttachmentIcon, formatBytes } from '../services/fileUploadService';
 import { exportProjectDocumentationPDF } from '../services/exportService';
+import { toast } from '../services/toastService';
 
 // ── Structured document renderer ────────────────────────────────────────────
 // Parses the strict academic formatting and renders with proper visual hierarchy
@@ -123,12 +127,15 @@ interface Props {
 
 const DocumentationEditor: React.FC<Props> = ({ project, onUpdateProject, currentUser }) => {
   const [activeTab, setActiveTab] = useState<'abstract' | 'prd' | 'dd'>('abstract');
+  const [isEditing, setIsEditing] = useState(false);
+  const [copied, setCopied] = useState(false);
   const [attachments, setAttachments] = useState<FileAttachment[]>(project.documentationAttachments || []);
   const [uploading, setUploading] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     setAttachments(project.documentationAttachments || []);
+    setIsEditing(false);
   }, [project.id]);
 
   const content = {
@@ -137,13 +144,34 @@ const DocumentationEditor: React.FC<Props> = ({ project, onUpdateProject, curren
     dd: project.designDoc
   };
 
+  const handleContentChange = (value: string) => {
+    const field = activeTab === 'abstract' ? 'abstract' : activeTab === 'prd' ? 'prd' : 'designDoc';
+    onUpdateProject({
+      ...project,
+      [field]: value,
+    });
+  };
+
   const handleExport = () => {
     exportProjectDocumentationPDF(project, activeTab);
+    toast.success(`Exported ${activeTab.toUpperCase()} as PDF`);
+  };
+
+  const handleExportAll = () => {
+    exportProjectDocumentationPDF(project, 'all');
+    toast.success('Exported complete project documentation PDF');
   };
 
   const handleCopy = async () => {
     const text = content[activeTab] || '';
-    await navigator.clipboard.writeText(text);
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+      toast.success('Copied documentation to clipboard');
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      toast.error('Could not copy to clipboard');
+    }
   };
 
   const handleAttachFiles = async (files: FileList | null) => {
@@ -161,8 +189,9 @@ const DocumentationEditor: React.FC<Props> = ({ project, onUpdateProject, curren
         ...project,
         documentationAttachments: updated,
       });
+      toast.success(`Attached ${uploaded.length} file${uploaded.length > 1 ? 's' : ''}`);
     } catch (err: any) {
-      alert(err.message || 'Upload failed');
+      toast.error(err.message || 'Upload failed');
     } finally {
       setUploading(false);
     }
@@ -199,19 +228,40 @@ const DocumentationEditor: React.FC<Props> = ({ project, onUpdateProject, curren
           ))}
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
+          <button
+            onClick={() => {
+              setIsEditing(prev => !prev);
+              if (isEditing) toast.success('Changes auto-saved');
+            }}
+            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold border transition-all ${
+              isEditing
+                ? 'bg-emerald-600 text-white border-emerald-600 hover:bg-emerald-700'
+                : 'bg-white dark:bg-gray-800 text-slate-700 dark:text-gray-200 border-slate-200 dark:border-gray-600 hover:border-indigo-300'
+            }`}
+          >
+            {isEditing ? <Eye size={16} /> : <Pencil size={16} />}
+            {isEditing ? 'Done Editing' : 'Edit'}
+          </button>
           <button
             onClick={handleCopy}
-            className="p-2 text-slate-500 hover:bg-white hover:shadow-sm rounded-xl transition-all border border-transparent hover:border-slate-200"
+            className="p-2 text-slate-500 hover:bg-white dark:hover:bg-gray-800 hover:shadow-sm rounded-xl transition-all border border-transparent hover:border-slate-200 dark:hover:border-gray-600"
             aria-label="Copy documentation"
+            title="Copy current tab"
           >
-            <Copy size={20} />
+            {copied ? <Check size={20} className="text-emerald-500" /> : <Copy size={20} />}
           </button>
           <button
             onClick={handleExport}
-            className="flex items-center gap-2 bg-slate-800 text-white px-5 py-2.5 rounded-xl font-bold hover:bg-slate-900 transition-all shadow-lg"
+            className="flex items-center gap-2 bg-slate-800 text-white px-4 py-2 rounded-xl font-bold text-sm hover:bg-slate-900 transition-all shadow-lg"
           >
-            <Download size={18} /> Export PDF
+            <Download size={16} /> Export PDF
+          </button>
+          <button
+            onClick={handleExportAll}
+            className="hidden sm:flex items-center gap-2 bg-indigo-600 text-white px-4 py-2 rounded-xl font-bold text-sm hover:bg-indigo-700 transition-all shadow-md"
+          >
+            <Download size={16} /> Full Report
           </button>
         </div>
       </div>
@@ -220,19 +270,28 @@ const DocumentationEditor: React.FC<Props> = ({ project, onUpdateProject, curren
         <div className="p-4 border-b border-slate-100 bg-slate-50/50 dark:bg-gray-100 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2 text-slate-500 text-xs font-bold uppercase tracking-widest">
             <FileText size={14} />
-            Editor Mode: Read-Only (Generated)
+            {isEditing ? 'Editor Mode: Live Editing (Auto-saved)' : 'Editor Mode: Formatted Preview'}
           </div>
-          <button className="text-slate-400 hover:text-slate-600" aria-label="Expand editor">
-            <Maximize2 size={16} />
-          </button>
+          <span className="text-[11px] font-medium text-slate-400">
+            {(content[activeTab] || '').split(/\s+/).filter(Boolean).length} words
+          </span>
         </div>
-        <div className="flex-1 p-10 overflow-y-auto text-base leading-relaxed text-slate-700 selection:bg-indigo-100 selection:text-indigo-900 font-sans">
-          <h2 className="text-3xl font-bold text-slate-900 dark:text-gray-900 mb-8 pb-4 border-b border-slate-100 dark:border-gray-200">
+        <div className="flex-1 p-6 md:p-10 overflow-y-auto text-base leading-relaxed text-slate-700 selection:bg-indigo-100 selection:text-indigo-900 font-sans">
+          <h2 className="text-3xl font-bold text-slate-900 dark:text-gray-900 mb-6 pb-4 border-b border-slate-100 dark:border-gray-200">
             {activeTab === 'abstract' && 'Academic Abstract'}
             {activeTab === 'prd' && 'Product Requirements Document'}
             {activeTab === 'dd' && 'System Design Document'}
           </h2>
-          <FormattedDocContent text={content[activeTab] || ''} />
+          {isEditing ? (
+            <textarea
+              value={content[activeTab] || ''}
+              onChange={(e) => handleContentChange(e.target.value)}
+              placeholder="Start writing or refine your AI-generated documentation..."
+              className="w-full min-h-[420px] p-4 rounded-2xl border border-slate-200 bg-white text-slate-800 text-sm leading-relaxed font-mono focus:outline-none focus:ring-2 focus:ring-indigo-300 resize-y"
+            />
+          ) : (
+            <FormattedDocContent text={content[activeTab] || ''} />
+          )}
         </div>
       </div>
 
