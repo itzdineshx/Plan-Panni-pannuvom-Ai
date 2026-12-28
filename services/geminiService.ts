@@ -3,7 +3,7 @@ import { UserProfile, Project, VivaQuestion, Milestone, Source, Task, TaskBreakd
 
 const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY || '';
 const OPENROUTER_BASE_URL = 'https://openrouter.ai/api/v1/chat/completions';
-const MODEL = 'google/gemini-2.0-flash-001';
+const MODEL = process.env.OPENROUTER_MODEL || 'google/gemini-2.5-flash-lite';
 
 function ensureApiKey(): void {
   if (!OPENROUTER_API_KEY.trim()) {
@@ -13,7 +13,12 @@ function ensureApiKey(): void {
   }
 }
 
-async function chatCompletion(systemPrompt: string, userPrompt: string, json = true): Promise<string> {
+async function chatCompletion(
+  systemPrompt: string,
+  userPrompt: string,
+  json = true,
+  maxTokens = 1500
+): Promise<string> {
   ensureApiKey();
   const body: any = {
     model: MODEL,
@@ -22,6 +27,7 @@ async function chatCompletion(systemPrompt: string, userPrompt: string, json = t
       { role: 'user', content: userPrompt },
     ],
     temperature: 0.7,
+    max_tokens: maxTokens,
   };
   if (json) {
     body.response_format = { type: 'json_object' };
@@ -40,6 +46,11 @@ async function chatCompletion(systemPrompt: string, userPrompt: string, json = t
 
   if (!response.ok) {
     const errorBody = await response.text();
+    if (response.status === 402) {
+      throw new Error(
+        `OpenRouter credits too low for this request (402). Add credits at openrouter.ai/settings/credits or use a free model via VITE_OPENROUTER_MODEL in .env.`
+      );
+    }
     throw new Error(`OpenRouter API error (${response.status}): ${errorBody}`);
   }
 
@@ -131,7 +142,7 @@ export const geminiService = {
       Each array must have exactly 3 items.
     `;
 
-    const responseText = await chatCompletion(systemPrompt, userPrompt);
+    const responseText = await chatCompletion(systemPrompt, userPrompt, true, 1400);
     const parsed = extractJSON(responseText);
 
     const sources: Source[] = [
@@ -322,9 +333,9 @@ DOCUMENT STRUCTURE (follow this EXACTLY):
     const sysSdd = 'You are a software architect. Return ONLY the formatted document text. No JSON. No markdown code fences.';
 
     const [abstract, prd, designDoc] = await Promise.all([
-      chatCompletion(sysAbstract, abstractPrompt, false),
-      chatCompletion(sysPrd, prdPrompt, false),
-      chatCompletion(sysSdd, sddPrompt, false),
+      chatCompletion(sysAbstract, abstractPrompt, false, 700),
+      chatCompletion(sysPrd, prdPrompt, false, 1100),
+      chatCompletion(sysSdd, sddPrompt, false, 1100),
     ]);
 
     // Strip any accidental code fences the model might still add
@@ -370,7 +381,7 @@ DOCUMENT STRUCTURE (follow this EXACTLY):
       }
     `;
 
-    const responseText = await chatCompletion(systemPrompt, userPrompt);
+    const responseText = await chatCompletion(systemPrompt, userPrompt, true, 1400);
     return extractJSON(responseText);
   },
 
@@ -395,7 +406,7 @@ DOCUMENT STRUCTURE (follow this EXACTLY):
       The "questions" array must have exactly 10 items.
     `;
 
-    const responseText = await chatCompletion(systemPrompt, userPrompt);
+    const responseText = await chatCompletion(systemPrompt, userPrompt, true, 1400);
     const parsed = extractJSON(responseText);
     return parsed.questions || parsed;
   },
@@ -444,7 +455,7 @@ DOCUMENT STRUCTURE (follow this EXACTLY):
       }
     `;
 
-    const responseText = await chatCompletion(systemPrompt, userPrompt);
+    const responseText = await chatCompletion(systemPrompt, userPrompt, true, 1400);
     const parsed = extractJSON(responseText);
     return parsed.phases || [];
   },
@@ -488,11 +499,17 @@ RULES:
         model: MODEL,
         messages: apiMessages,
         temperature: 0.7,
+        max_tokens: 900,
       }),
     });
 
     if (!response.ok) {
       const errorBody = await response.text();
+      if (response.status === 402) {
+        throw new Error(
+          `OpenRouter credits too low for this request (402). Add credits at openrouter.ai/settings/credits or set a free model via VITE_OPENROUTER_MODEL in .env.`
+        );
+      }
       throw new Error(`API error (${response.status}): ${errorBody}`);
     }
 

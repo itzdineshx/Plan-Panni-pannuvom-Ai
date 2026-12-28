@@ -1,5 +1,5 @@
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, Suspense, lazy } from 'react';
 import { 
   LayoutDashboard, 
   Lightbulb, 
@@ -23,16 +23,17 @@ import {
 import { AppView, Project, AppUser, AppNotification } from './types';
 import pppLogo from './ppp_logo.png';
 import ProjectDashboard from './components/ProjectDashboard';
-import IdeationWizard from './components/IdeationWizard';
-import GuidancePanel from './components/GuidancePanel';
-import DocumentationEditor from './components/DocumentationEditor';
-import CollaborationBoard from './components/CollaborationBoard';
-import VivaPrepPanel from './components/VivaPrepPanel';
-import AIChatbot from './components/AIChatbot';
-import TaskManager from './components/TaskManager';
 import AuthScreen from './components/AuthScreen';
 import ProfileModal from './components/ProfileModal';
 import ToastContainer from './components/ToastContainer';
+
+const IdeationWizard = lazy(() => import('./components/IdeationWizard'));
+const GuidancePanel = lazy(() => import('./components/GuidancePanel'));
+const DocumentationEditor = lazy(() => import('./components/DocumentationEditor'));
+const CollaborationBoard = lazy(() => import('./components/CollaborationBoard'));
+const VivaPrepPanel = lazy(() => import('./components/VivaPrepPanel'));
+const AIChatbot = lazy(() => import('./components/AIChatbot'));
+const TaskManager = lazy(() => import('./components/TaskManager'));
 import { toast } from './services/toastService';
 import { getCurrentUser, getUsers, logoutUser } from './services/authService';
 import {
@@ -60,6 +61,7 @@ const App: React.FC = () => {
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [notifications, setNotifications] = useState<AppNotification[]>([]);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [loadedUserId, setLoadedUserId] = useState<string | null>(null);
   const headerMenusRef = useRef<HTMLDivElement>(null);
   const { theme, toggleTheme } = useTheme();
 
@@ -156,9 +158,19 @@ const App: React.FC = () => {
   };
 
   useEffect(() => {
-    if (!currentUser) return;
+    if (!currentUser) {
+      setLoadedUserId(null);
+      return;
+    }
     const stored = localStorage.getItem(`Plan Panni Pannuvom_projects_${currentUser.id}`);
-    const parsed: Project[] = stored ? JSON.parse(stored) : [];
+    let parsed: Project[] = [];
+    if (stored) {
+      try {
+        parsed = JSON.parse(stored) as Project[];
+      } catch {
+        parsed = [];
+      }
+    }
     setProjects(parsed);
     const lastId = localStorage.getItem(`ppp_last_project_${currentUser.id}`);
     if (lastId && parsed.some(p => p.id === lastId)) {
@@ -168,21 +180,22 @@ const App: React.FC = () => {
     } else {
       setSelectedProjectId(null);
     }
+    setLoadedUserId(currentUser.id);
   }, [currentUser?.id]);
 
   useEffect(() => {
-    if (!currentUser) return;
+    if (!currentUser || loadedUserId !== currentUser.id) return;
     if (selectedProjectId) {
       localStorage.setItem(`ppp_last_project_${currentUser.id}`, selectedProjectId);
     } else {
       localStorage.removeItem(`ppp_last_project_${currentUser.id}`);
     }
-  }, [selectedProjectId, currentUser?.id]);
+  }, [selectedProjectId, currentUser?.id, loadedUserId]);
 
   useEffect(() => {
-    if (!currentUser) return;
+    if (!currentUser || loadedUserId !== currentUser.id) return;
     localStorage.setItem(`Plan Panni Pannuvom_projects_${currentUser.id}`, JSON.stringify(projects));
-  }, [projects, currentUser?.id]);
+  }, [projects, currentUser?.id, loadedUserId]);
 
   useEffect(() => {
     setTeamMembers(getUsers());
@@ -414,7 +427,10 @@ const App: React.FC = () => {
                 <p className="text-xs text-slate-500 dark:text-gray-400">{currentUser.headline || 'Team Member'}</p>
               </div>
               <button
-                onClick={() => setUserMenuOpen(!userMenuOpen)}
+                onClick={() => {
+                  setUserMenuOpen(prev => !prev);
+                  setNotificationsOpen(false);
+                }}
                 className="flex items-center gap-2"
                 aria-label="Open profile menu"
               >
@@ -453,61 +469,72 @@ const App: React.FC = () => {
 
         {/* View Content */}
         <div className="flex-1 overflow-y-auto p-4 md:p-8 scroll-smooth bg-slate-50/50 dark:bg-gray-900">
-          {activeView === 'dashboard' && (
-            <ProjectDashboard 
-              projects={projects} 
-              onSelectProject={setSelectedProjectId} 
-              onNewProject={() => setActiveView('ideation')}
-              onNavigate={setActiveView}
-              onDeleteProject={handleDeleteProject}
-              onImportProject={(imported) => {
-                setProjects(prev => [...prev, imported]);
-                setSelectedProjectId(imported.id);
-                toast.success(`Imported "${imported.title}"`);
-              }}
-              selectedProjectId={selectedProjectId}
-            />
-          )}
-          {activeView === 'ideation' && (
-            <IdeationWizard
-              onComplete={handleAddProject}
-              currentUser={currentUser}
-              teamMembers={teamMembers}
-            />
-          )}
-          {activeView === 'guidance' && selectedProject && (
-            <GuidancePanel project={selectedProject} />
-          )}
-          {activeView === 'docs' && selectedProject && (
-            <DocumentationEditor
-              project={selectedProject}
-              onUpdateProject={handleUpdateProject}
-              currentUser={currentUser}
-            />
-          )}
-          {activeView === 'tasks' && selectedProject && (
-            <TaskManager
-              project={selectedProject}
-              onUpdateProject={handleUpdateProject}
-              teamMembers={teamMembers.map(member => member.fullName)}
-              currentUser={currentUser}
-            />
-          )}
-          {activeView === 'collaboration' && selectedProject && (
-            <CollaborationBoard
-              project={selectedProject}
-              onUpdateProject={handleUpdateProject}
-              teamMembers={teamMembers.map(member => member.fullName)}
-              currentUser={currentUser}
-            />
-          )}
-          {activeView === 'viva' && selectedProject && (
-            <VivaPrepPanel project={selectedProject} />
-          )}
+          <Suspense
+            fallback={
+              <div className="flex flex-col items-center justify-center py-24 text-slate-400">
+                <div className="w-8 h-8 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin mb-3" />
+                <span className="text-xs font-medium">Loading workspace module...</span>
+              </div>
+            }
+          >
+            {activeView === 'dashboard' && (
+              <ProjectDashboard 
+                projects={projects} 
+                onSelectProject={setSelectedProjectId} 
+                onNewProject={() => setActiveView('ideation')}
+                onNavigate={setActiveView}
+                onDeleteProject={handleDeleteProject}
+                onImportProject={(imported) => {
+                  setProjects(prev => [...prev, imported]);
+                  setSelectedProjectId(imported.id);
+                  toast.success(`Imported "${imported.title}"`);
+                }}
+                selectedProjectId={selectedProjectId}
+              />
+            )}
+            {activeView === 'ideation' && (
+              <IdeationWizard
+                onComplete={handleAddProject}
+                currentUser={currentUser}
+                teamMembers={teamMembers}
+              />
+            )}
+            {activeView === 'guidance' && selectedProject && (
+              <GuidancePanel project={selectedProject} />
+            )}
+            {activeView === 'docs' && selectedProject && (
+              <DocumentationEditor
+                project={selectedProject}
+                onUpdateProject={handleUpdateProject}
+                currentUser={currentUser}
+              />
+            )}
+            {activeView === 'tasks' && selectedProject && (
+              <TaskManager
+                project={selectedProject}
+                onUpdateProject={handleUpdateProject}
+                teamMembers={teamMembers.map(member => member.fullName)}
+                currentUser={currentUser}
+              />
+            )}
+            {activeView === 'collaboration' && selectedProject && (
+              <CollaborationBoard
+                project={selectedProject}
+                onUpdateProject={handleUpdateProject}
+                teamMembers={teamMembers.map(member => member.fullName)}
+                currentUser={currentUser}
+              />
+            )}
+            {activeView === 'viva' && selectedProject && (
+              <VivaPrepPanel project={selectedProject} />
+            )}
+          </Suspense>
         </div>
       </main>
       {/* AI Chatbot Floating Button + Full-page Overlay */}
-      <AIChatbot project={selectedProject} />
+      <Suspense fallback={null}>
+        <AIChatbot project={selectedProject} />
+      </Suspense>
       <ToastContainer />
       {showProfile && (
         <ProfileModal
