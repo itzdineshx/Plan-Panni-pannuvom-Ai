@@ -127,20 +127,20 @@ const ProjectDashboard: React.FC<Props> = ({
 
   if (projects.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center h-full text-center py-20 bg-white dark:bg-gray-800 rounded-3xl border border-dashed border-slate-300 dark:border-gray-700">
-        <div className="bg-gray-700/40 p-6 rounded-full mb-6 text-indigo-600 dark:text-white">
-          <Layout size={48} />
+      <div className="flex flex-col items-center justify-center text-center py-12 px-4 bg-white dark:bg-zinc-900 rounded-2xl border border-dashed border-slate-300 dark:border-zinc-800">
+        <div className="bg-indigo-50 dark:bg-zinc-800 p-4 rounded-2xl mb-4 text-indigo-600 dark:text-indigo-400">
+          <Layout size={28} />
         </div>
-        <h3 className="text-2xl font-bold text-slate-800 dark:text-white mb-2">No Projects Found</h3>
-        <p className="text-slate-500 dark:text-gray-300 max-w-md mb-8">
-          Start your academic journey by generating a new project idea using our AI ideation wizard.
+        <h3 className="text-xl font-semibold text-slate-900 dark:text-white mb-1.5">No Projects Found</h3>
+        <p className="text-sm text-slate-500 dark:text-zinc-400 max-w-md mb-6">
+          Start your academic journey with our AI ideation wizard, import a backup, or launch a starter template.
         </p>
-        <div className="flex items-center gap-3 flex-wrap justify-center">
+        <div className="flex items-center gap-2.5 flex-wrap justify-center">
           <button 
             onClick={onNewProject}
-            className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-8 py-3 rounded-xl font-semibold transition-all shadow-lg shadow-indigo-200 dark:shadow-none"
+            className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2.5 rounded-xl text-sm font-semibold transition-all shadow-sm"
           >
-            <Plus size={20} />
+            <Plus size={16} />
             New Project Ideation
           </button>
           {onImportProject && (
@@ -155,9 +155,9 @@ const ProjectDashboard: React.FC<Props> = ({
               />
               <button
                 onClick={() => importInputRef.current?.click()}
-                className="flex items-center gap-2 px-6 py-3 rounded-xl border border-slate-300 dark:border-gray-600 text-slate-700 dark:text-gray-200 font-semibold hover:border-indigo-400 transition-all"
+                className="flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 dark:border-zinc-700 text-slate-700 dark:text-zinc-200 text-sm font-semibold hover:border-indigo-400 transition-all"
               >
-                <Upload size={18} />
+                <Upload size={15} />
                 Import Backup
               </button>
             </>
@@ -165,26 +165,26 @@ const ProjectDashboard: React.FC<Props> = ({
         </div>
 
         {onImportProject && (
-          <div className="mt-10 max-w-2xl w-full px-4">
-            <p className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-3">
+          <div className="mt-8 max-w-2xl w-full">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-3">
               Or start instantly with a template (no AI credits needed)
             </p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-left">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-left">
               {PROJECT_TEMPLATES.map(tpl => (
                 <button
                   key={tpl.id}
                   onClick={() => onImportProject(tpl.build(ownerName))}
-                  className="p-5 rounded-2xl bg-slate-50 dark:bg-gray-900/60 border border-slate-200 dark:border-gray-700 hover:border-indigo-400 dark:hover:border-indigo-500 transition-all group"
+                  className="p-4 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 hover:border-indigo-400 dark:hover:border-indigo-500 transition-all group"
                 >
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-sm font-bold text-slate-800 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400">
+                  <div className="flex items-center justify-between mb-1.5">
+                    <span className="text-sm font-semibold text-slate-800 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400">
                       {tpl.name}
                     </span>
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300">
+                    <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300">
                       {tpl.badge}
                     </span>
                   </div>
-                  <p className="text-xs text-slate-500 dark:text-gray-400 leading-relaxed">{tpl.description}</p>
+                  <p className="text-xs text-slate-500 dark:text-zinc-400 leading-relaxed">{tpl.description}</p>
                 </button>
               ))}
             </div>
@@ -195,14 +195,14 @@ const ProjectDashboard: React.FC<Props> = ({
   }
 
   return (
-    <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
+    <div className="max-w-7xl mx-auto space-y-5 animate-in fade-in duration-300">
       {selectedProject && (
-        <div className="bg-white dark:bg-gray-800 p-6 rounded-3xl border border-slate-200 dark:border-gray-700 shadow-sm flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div className="bg-white dark:bg-zinc-900 p-4 rounded-2xl border border-slate-200/80 dark:border-zinc-800 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
           <div>
-            <h3 className="text-lg font-bold text-slate-800 dark:text-white">Project Summary</h3>
-            <p className="text-sm text-slate-500 dark:text-gray-300">Share a quick status update with your team.</p>
+            <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Project Summary & Backup</h3>
+            <p className="text-xs text-slate-500 dark:text-zinc-400">Export, share, or import project JSON snapshots.</p>
           </div>
-          <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
+          <div className="flex items-center gap-2 flex-wrap">
             {onImportProject && (
               <>
                 <input
@@ -215,10 +215,10 @@ const ProjectDashboard: React.FC<Props> = ({
                 />
                 <button
                   onClick={() => importInputRef.current?.click()}
-                  className="flex items-center gap-2 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-gray-600 text-slate-600 dark:text-gray-200 text-sm font-semibold hover:border-indigo-200 dark:hover:border-indigo-500 transition-colors"
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-zinc-700 text-slate-600 dark:text-zinc-200 text-xs font-semibold hover:border-indigo-300 transition-colors"
                   title="Import project JSON backup"
                 >
-                  <Upload size={15} /> Import
+                  <Upload size={13} /> Import
                 </button>
               </>
             )}
@@ -227,10 +227,10 @@ const ProjectDashboard: React.FC<Props> = ({
                 exportProjectBackupJSON(selectedProject);
                 toast.success('Project JSON backup downloaded');
               }}
-              className="flex items-center gap-2 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-gray-600 text-slate-600 dark:text-gray-200 text-sm font-semibold hover:border-indigo-200 dark:hover:border-indigo-500 transition-colors"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-zinc-700 text-slate-600 dark:text-zinc-200 text-xs font-semibold hover:border-indigo-300 transition-colors"
               title="Export full project backup as JSON"
             >
-              <FileJson size={15} /> Backup JSON
+              <FileJson size={13} /> Backup JSON
             </button>
             <button
               onClick={() => {
@@ -238,18 +238,18 @@ const ProjectDashboard: React.FC<Props> = ({
                   .then(() => toast.success('Project summary shared / copied!'))
                   .catch(() => {});
               }}
-              className="flex items-center gap-2 px-4 py-2 rounded-xl border border-slate-200 dark:border-gray-600 text-slate-600 dark:text-gray-200 text-sm font-semibold hover:border-indigo-200 dark:hover:border-indigo-500 transition-colors"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-zinc-700 text-slate-600 dark:text-zinc-200 text-xs font-semibold hover:border-indigo-300 transition-colors"
             >
-              <Share2 size={16} /> Share Summary
+              <Share2 size={13} /> Share
             </button>
             <button
               onClick={() => {
                 downloadProjectSummaryReport(selectedProject);
                 toast.success('Summary report downloaded');
               }}
-              className="flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 transition-colors"
+              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700 transition-colors"
             >
-              <Download size={16} /> Download Report
+              <Download size={13} /> Report
             </button>
           </div>
         </div>
@@ -257,16 +257,16 @@ const ProjectDashboard: React.FC<Props> = ({
 
       {/* Quick-Jump Real-Time Workflow Stepper */}
       {selectedProject && onNavigate && (
-        <div className="bg-white dark:bg-gray-800 p-5 rounded-3xl border border-slate-200 dark:border-gray-700 shadow-sm">
-          <div className="flex items-center justify-between mb-4">
-            <h4 className="text-xs font-bold uppercase tracking-widest text-slate-400">
-              Live Project Workflow — Jump to Stage
+        <div className="bg-white dark:bg-zinc-900 p-4 rounded-2xl border border-slate-200/80 dark:border-zinc-800">
+          <div className="flex items-center justify-between mb-3">
+            <h4 className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+              Workflow — Jump to Stage
             </h4>
-            <span className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 capitalize">
-              Current: {selectedProject.status}
+            <span className="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 capitalize">
+              {selectedProject.status}
             </span>
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
             {[
               {
                 view: 'guidance' as AppView,
@@ -307,74 +307,74 @@ const ProjectDashboard: React.FC<Props> = ({
               <button
                 key={stage.view}
                 onClick={() => onNavigate(stage.view)}
-                className={`group flex flex-col items-start p-4 rounded-2xl border text-left transition-all hover:shadow-md ${
+                className={`group flex flex-col items-start p-3 rounded-xl border text-left transition-all ${
                   stage.done
-                    ? 'border-emerald-200 dark:border-emerald-800/70 bg-emerald-50/40 dark:bg-emerald-950/20'
-                    : 'border-slate-200 dark:border-gray-700 bg-slate-50/50 dark:bg-gray-900/40 hover:border-indigo-300 dark:hover:border-indigo-500'
+                    ? 'border-emerald-200 dark:border-emerald-900 bg-emerald-50/40 dark:bg-emerald-950/20'
+                    : 'border-slate-200/80 dark:border-zinc-800 bg-slate-50/60 dark:bg-zinc-950/60 hover:border-indigo-400'
                 }`}
               >
-                <div className="w-full flex items-center justify-between mb-2">
+                <div className="w-full flex items-center justify-between mb-1.5">
                   <stage.icon
-                    size={18}
+                    size={15}
                     className={stage.done ? 'text-emerald-600 dark:text-emerald-400' : 'text-indigo-600 dark:text-indigo-400'}
                   />
                   <ArrowRight
-                    size={14}
+                    size={12}
                     className="text-slate-300 group-hover:text-indigo-500 group-hover:translate-x-0.5 transition-all"
                   />
                 </div>
-                <span className="text-sm font-bold text-slate-800 dark:text-white">{stage.label}</span>
-                <span className="text-[11px] text-slate-500 dark:text-gray-400 mt-0.5">{stage.meta}</span>
+                <span className="text-xs font-semibold text-slate-800 dark:text-white">{stage.label}</span>
+                <span className="text-[11px] text-slate-500 dark:text-zinc-400 mt-0.5">{stage.meta}</span>
               </button>
             ))}
           </div>
         </div>
       )}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="bg-white dark:bg-gray-800 p-6 rounded-3xl border border-slate-200 dark:border-gray-700 shadow-sm">
-          <div className="flex items-center justify-between mb-4">
-            <span className="text-slate-500 dark:text-gray-300 text-sm font-medium">Active Projects</span>
-            <div className="bg-emerald-50 text-emerald-600 p-2 rounded-lg"><Layout size={20} /></div>
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="bg-white dark:bg-zinc-900 p-4 rounded-2xl border border-slate-200/80 dark:border-zinc-800">
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-slate-500 dark:text-zinc-400 text-xs font-medium">Active Projects</span>
+            <div className="bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 p-1.5 rounded-lg"><Layout size={15} /></div>
           </div>
-          <p className="text-3xl font-bold text-slate-800 dark:text-white">{projects.length}</p>
+          <p className="text-2xl font-bold tabular-nums text-slate-900 dark:text-white">{projects.length}</p>
         </div>
-        <div className="bg-white dark:bg-gray-800 p-6 rounded-3xl border border-slate-200 dark:border-gray-700 shadow-sm">
-          <div className="flex items-center justify-between mb-4">
-            <span className="text-slate-500 dark:text-gray-300 text-sm font-medium">Docs Completed</span>
-            <div className="bg-indigo-50 text-indigo-600 p-2 rounded-lg"><BookOpen size={20} /></div>
+        <div className="bg-white dark:bg-zinc-900 p-4 rounded-2xl border border-slate-200/80 dark:border-zinc-800">
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-slate-500 dark:text-zinc-400 text-xs font-medium">Docs Completed</span>
+            <div className="bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 p-1.5 rounded-lg"><BookOpen size={15} /></div>
           </div>
-          <p className="text-3xl font-bold text-slate-800 dark:text-white">{completedDocSections} / {totalDocSections}</p>
+          <p className="text-2xl font-bold tabular-nums text-slate-900 dark:text-white">{completedDocSections} / {totalDocSections}</p>
         </div>
-        <div className="bg-white dark:bg-gray-800 p-6 rounded-3xl border border-slate-200 dark:border-gray-700 shadow-sm">
-          <div className="flex items-center justify-between mb-4">
-            <span className="text-slate-500 dark:text-gray-300 text-sm font-medium">Team Synergy</span>
-            <div className="bg-orange-50 text-orange-600 p-2 rounded-lg"><Users size={20} /></div>
+        <div className="bg-white dark:bg-zinc-900 p-4 rounded-2xl border border-slate-200/80 dark:border-zinc-800">
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-slate-500 dark:text-zinc-400 text-xs font-medium">Team Synergy</span>
+            <div className="bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 p-1.5 rounded-lg"><Users size={15} /></div>
           </div>
-          <p className="text-3xl font-bold text-slate-800 dark:text-white">High</p>
+          <p className="text-2xl font-bold text-slate-900 dark:text-white">High</p>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        <div className="bg-white dark:bg-gray-800 p-8 rounded-3xl border border-slate-200 dark:border-gray-700 shadow-sm">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="text-xl font-bold text-slate-800 dark:text-white">Recent Projects</h3>
-            <button onClick={onNewProject} className="text-indigo-600 dark:text-indigo-400 font-semibold text-sm hover:underline flex items-center gap-1">
-              <Plus size={16} /> New Idea
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div className="bg-white dark:bg-zinc-900 p-5 rounded-2xl border border-slate-200/80 dark:border-zinc-800">
+          <div className="flex items-center justify-between mb-3">
+            <h3 className="text-base font-semibold text-slate-900 dark:text-white">Recent Projects</h3>
+            <button onClick={onNewProject} className="text-indigo-600 dark:text-indigo-400 font-semibold text-xs hover:underline flex items-center gap-1">
+              <Plus size={14} /> New Idea
             </button>
           </div>
-          <div className="relative mb-5">
-            <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+          <div className="relative mb-3.5">
+            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search projects by title, problem, or status..."
-              className="w-full pl-9 pr-4 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-gray-700 bg-slate-50 dark:bg-gray-900 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-200 dark:focus:ring-indigo-800"
+              className="w-full pl-8 pr-3 py-2 text-xs rounded-lg border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-950 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-200 dark:focus:ring-indigo-800"
             />
           </div>
-          <div className="space-y-4">
+          <div className="space-y-2.5">
             {filteredProjects.length === 0 && (
-              <p className="text-sm text-slate-400 text-center py-8">
+              <p className="text-xs text-slate-400 text-center py-6">
                 No projects match "{searchQuery}".
               </p>
             )}
@@ -386,20 +386,20 @@ const ProjectDashboard: React.FC<Props> = ({
               <div 
                 key={project.id}
                 onClick={() => onSelectProject(project.id)}
-                className={`p-5 rounded-2xl border transition-all cursor-pointer group ${
+                className={`p-3.5 rounded-xl border transition-all cursor-pointer group ${
                   selectedProjectId === project.id 
-                    ? 'border-indigo-500 bg-indigo-50/50 dark:bg-indigo-950/30 shadow-md shadow-indigo-100 dark:shadow-none' 
-                    : 'border-slate-100 dark:border-gray-700 hover:border-slate-300 dark:hover:border-gray-500 bg-slate-50/30 dark:bg-gray-900/40'
+                    ? 'border-indigo-500 bg-indigo-50/50 dark:bg-indigo-950/30' 
+                    : 'border-slate-200/70 dark:border-zinc-800 hover:border-slate-300 dark:hover:border-zinc-700 bg-slate-50/40 dark:bg-zinc-950/40'
                 }`}
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <h4 className="font-bold text-slate-800 dark:text-white mb-1 truncate">{project.title}</h4>
-                    <p className="text-xs text-slate-500 dark:text-gray-400 line-clamp-1">{project.problemStatement}</p>
+                    <h4 className="text-sm font-semibold text-slate-800 dark:text-white mb-0.5 truncate">{project.title}</h4>
+                    <p className="text-xs text-slate-500 dark:text-zinc-400 line-clamp-1">{project.problemStatement}</p>
                   </div>
-                  <div className="flex items-center gap-2 shrink-0">
-                     <span className={`text-[10px] uppercase font-bold px-2 py-1 rounded-full ${
-                       project.status === 'implementation' ? 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/50 dark:text-indigo-300' : 'bg-slate-100 text-slate-600 dark:bg-gray-700 dark:text-gray-300'
+                  <div className="flex items-center gap-1.5 shrink-0">
+                     <span className={`text-[10px] uppercase font-semibold px-2 py-0.5 rounded-full ${
+                       project.status === 'implementation' ? 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/50 dark:text-indigo-300' : 'bg-slate-100 text-slate-600 dark:bg-zinc-800 dark:text-zinc-300'
                      }`}>
                        {project.status}
                      </span>
@@ -411,19 +411,19 @@ const ProjectDashboard: React.FC<Props> = ({
                              onDeleteProject(project.id);
                            }
                          }}
-                         className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-900/30 opacity-0 group-hover:opacity-100 transition-all"
+                         className="p-1 rounded-md text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 opacity-0 group-hover:opacity-100 transition-all"
                          aria-label={`Delete ${project.title}`}
                          title="Delete project"
                        >
-                         <Trash2 size={14} />
+                         <Trash2 size={13} />
                        </button>
                      )}
                   </div>
                 </div>
-                <div className="mt-4 flex items-center gap-4 text-xs text-slate-400 dark:text-gray-400">
-                  <div className="flex items-center gap-1"><Clock size={12} /> {project.roadmap?.length || 0} milestones</div>
+                <div className="mt-2.5 flex items-center gap-4 text-[11px] text-slate-400 dark:text-zinc-400">
+                  <div className="flex items-center gap-1"><Clock size={11} /> {project.roadmap?.length || 0} milestones</div>
                   <div className="flex items-center gap-1">
-                    <CheckCircle2 size={12} className="text-emerald-500" />
+                    <CheckCircle2 size={11} className="text-emerald-500" />
                     {totalTasks > 0 ? `${pct}% Done (${doneTasks}/${totalTasks})` : 'No tasks yet'}
                   </div>
                 </div>
@@ -434,43 +434,43 @@ const ProjectDashboard: React.FC<Props> = ({
         </div>
 
         {selectedProject && taskStats && (
-          <div className="bg-white dark:bg-gray-800 p-8 rounded-3xl border border-slate-200 dark:border-gray-700 shadow-sm">
-            <h3 className="text-xl font-bold text-slate-800 dark:text-white mb-8">Task Progress</h3>
+          <div className="bg-white dark:bg-zinc-900 p-5 rounded-2xl border border-slate-200/80 dark:border-zinc-800">
+            <h3 className="text-base font-semibold text-slate-900 dark:text-white mb-4">Task Progress</h3>
             
             {/* Task Statistics */}
-            <div className="grid grid-cols-2 gap-4 mb-6">
-              <div className="bg-emerald-50 p-4 rounded-xl">
-                <div className="flex items-center gap-2 mb-2">
-                  <CheckCircle2 className="text-emerald-600" size={16} />
-                  <span className="text-sm font-medium text-emerald-700">Completed</span>
+            <div className="grid grid-cols-2 gap-3 mb-4">
+              <div className="bg-emerald-50/70 dark:bg-emerald-950/30 p-3 rounded-xl">
+                <div className="flex items-center gap-1.5 mb-1">
+                  <CheckCircle2 className="text-emerald-600 dark:text-emerald-400" size={14} />
+                  <span className="text-xs font-medium text-emerald-700 dark:text-emerald-300">Completed</span>
                 </div>
-                <p className="text-xl font-bold text-emerald-800">{taskStats.completed}</p>
+                <p className="text-lg font-bold tabular-nums text-emerald-800 dark:text-emerald-200">{taskStats.completed}</p>
               </div>
-              <div className="bg-blue-50 p-4 rounded-xl">
-                <div className="flex items-center gap-2 mb-2">
-                  <TrendingUp className="text-blue-600" size={16} />
-                  <span className="text-sm font-medium text-blue-700">In Progress</span>
+              <div className="bg-blue-50/70 dark:bg-blue-950/30 p-3 rounded-xl">
+                <div className="flex items-center gap-1.5 mb-1">
+                  <TrendingUp className="text-blue-600 dark:text-blue-400" size={14} />
+                  <span className="text-xs font-medium text-blue-700 dark:text-blue-300">In Progress</span>
                 </div>
-                <p className="text-xl font-bold text-blue-800">{taskStats.inProgress}</p>
+                <p className="text-lg font-bold tabular-nums text-blue-800 dark:text-blue-200">{taskStats.inProgress}</p>
               </div>
-              <div className="bg-slate-50 p-4 rounded-xl">
-                <div className="flex items-center gap-2 mb-2">
-                  <Target className="text-slate-600" size={16} />
-                  <span className="text-sm font-medium text-slate-700">Remaining</span>
+              <div className="bg-slate-50 dark:bg-zinc-950/60 p-3 rounded-xl">
+                <div className="flex items-center gap-1.5 mb-1">
+                  <Target className="text-slate-600 dark:text-zinc-400" size={14} />
+                  <span className="text-xs font-medium text-slate-700 dark:text-zinc-300">Remaining</span>
                 </div>
-                <p className="text-xl font-bold text-slate-800">{taskStats.todo}</p>
+                <p className="text-lg font-bold tabular-nums text-slate-800 dark:text-white">{taskStats.todo}</p>
               </div>
-              <div className="bg-red-50 p-4 rounded-xl">
-                <div className="flex items-center gap-2 mb-2">
-                  <AlertTriangle className="text-red-600" size={16} />
-                  <span className="text-sm font-medium text-red-700">Overdue</span>
+              <div className="bg-rose-50/70 dark:bg-rose-950/30 p-3 rounded-xl">
+                <div className="flex items-center gap-1.5 mb-1">
+                  <AlertTriangle className="text-rose-600 dark:text-rose-400" size={14} />
+                  <span className="text-xs font-medium text-rose-700 dark:text-rose-300">Overdue</span>
                 </div>
-                <p className="text-xl font-bold text-red-800">{taskStats.overdue}</p>
+                <p className="text-lg font-bold tabular-nums text-rose-800 dark:text-rose-200">{taskStats.overdue}</p>
               </div>
             </div>
 
             {/* Progress Chart */}
-            <div className="h-[200px] min-h-[200px] w-full min-w-0">
+            <div className="h-[190px] min-h-[190px] w-full min-w-0">
               <ResponsiveContainer width="100%" height="100%" minWidth={180} minHeight={180}>
                 <PieChart>
                   <Pie
@@ -478,8 +478,8 @@ const ProjectDashboard: React.FC<Props> = ({
                     cx="50%"
                     cy="50%"
                     innerRadius={40}
-                    outerRadius={80}
-                    paddingAngle={5}
+                    outerRadius={72}
+                    paddingAngle={4}
                     dataKey="value"
                   >
                     {taskStatusData.map((entry, index) => (
@@ -492,14 +492,14 @@ const ProjectDashboard: React.FC<Props> = ({
             </div>
 
             {/* Overall Progress Bar */}
-            <div className="mt-6">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-sm font-medium text-slate-600">Overall Progress</span>
-                <span className="text-sm font-bold text-slate-800">{Math.round(taskStats.progress)}%</span>
+            <div className="mt-4">
+              <div className="flex items-center justify-between mb-1.5">
+                <span className="text-xs font-medium text-slate-500 dark:text-zinc-400">Overall Progress</span>
+                <span className="text-xs font-bold tabular-nums text-slate-800 dark:text-white">{Math.round(taskStats.progress)}%</span>
               </div>
-              <div className="w-full bg-slate-200 rounded-full h-2">
+              <div className="w-full bg-slate-200 dark:bg-zinc-800 rounded-full h-1.5">
                 <div
-                  className="bg-indigo-600 h-2 rounded-full transition-all duration-500"
+                  className="bg-indigo-600 h-1.5 rounded-full transition-all duration-500"
                   style={{ width: `${taskStats.progress}%` }}
                 />
               </div>

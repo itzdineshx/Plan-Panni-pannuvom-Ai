@@ -231,7 +231,7 @@ const App: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-gray-900 flex overflow-hidden">
+    <div className="min-h-screen bg-slate-50 dark:bg-zinc-950 flex overflow-hidden text-slate-900 dark:text-zinc-100">
       {/* Mobile sidebar backdrop */}
       {mobileNavOpen && (
         <div
@@ -244,27 +244,27 @@ const App: React.FC = () => {
       {/* Sidebar */}
       <aside 
         className={`${
-          sidebarOpen ? 'w-72' : 'w-20'
+          sidebarOpen ? 'w-60' : 'w-16'
         } ${
           mobileNavOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'
-        } fixed md:static inset-y-0 left-0 transition-all duration-300 bg-white dark:bg-black border-r border-slate-200 dark:border-gray-700 flex flex-col z-50`}
+        } fixed md:static inset-y-0 left-0 transition-all duration-200 bg-white dark:bg-zinc-950 border-r border-slate-200/80 dark:border-zinc-800 flex flex-col z-50`}
       >
-        <div className="p-6 flex items-center gap-3 border-b border-slate-100 dark:border-gray-700">
-          <div className="p-1 rounded-lg bg-white">
+        <div className="h-14 px-4 flex items-center gap-2.5 border-b border-slate-200/80 dark:border-zinc-800 shrink-0">
+          <div className="p-0.5 rounded-lg bg-white shrink-0">
             <img
               src={pppLogo}
               alt="Plan Panni Pannuvom"
-              className="w-12 h-12 object-contain"
+              className="w-8 h-8 object-contain"
               onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }}
             />
-            <div className="bg-indigo-600 p-2 rounded-lg text-white hidden">
-              <GraduationCap size={24} />
+            <div className="bg-indigo-600 p-1.5 rounded-lg text-white hidden">
+              <GraduationCap size={18} />
             </div>
           </div>
-          {sidebarOpen && <span className="font-bold text-xl tracking-tight text-slate-800 dark:text-white">Plan Panni Pannuvom</span>}
+          {sidebarOpen && <span className="font-semibold text-sm tracking-tight text-slate-900 dark:text-white truncate">Plan Panni Pannuvom</span>}
         </div>
 
-        <nav className="flex-1 p-4 space-y-2 overflow-y-auto">
+        <nav className="flex-1 p-2.5 space-y-1 overflow-y-auto">
           {menuItems.map((item) => (
             <button
               key={item.id}
@@ -275,27 +275,27 @@ const App: React.FC = () => {
                 }
               }}
               disabled={item.disabled}
-              className={`w-full flex items-center gap-4 px-4 py-3 rounded-xl transition-all ${
+              className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-[13px] transition-all ${
                 activeView === item.id 
-                  ? 'bg-indigo-50 dark:bg-black text-indigo-700 dark:text-white font-semibold' 
+                  ? 'bg-indigo-50 dark:bg-zinc-800/90 text-indigo-700 dark:text-white font-semibold' 
                   : item.disabled
-                    ? 'text-slate-300 dark:text-gray-500 cursor-not-allowed'
-                    : 'text-slate-500 dark:text-gray-400 hover:bg-slate-50 dark:hover:bg-gray-800 hover:text-slate-700 dark:hover:text-white'
+                    ? 'text-slate-300 dark:text-zinc-600 cursor-not-allowed'
+                    : 'text-slate-600 dark:text-zinc-400 hover:bg-slate-100/70 dark:hover:bg-zinc-900 hover:text-slate-900 dark:hover:text-white font-medium'
               }`}
             >
-              <item.icon size={22} strokeWidth={activeView === item.id ? 2.5 : 2} />
-              {sidebarOpen && <span>{item.label}</span>}
-              {activeView === item.id && sidebarOpen && <ChevronRight size={16} className="ml-auto" />}
+              <item.icon size={17} strokeWidth={activeView === item.id ? 2.25 : 1.75} className="shrink-0" />
+              {sidebarOpen && <span className="truncate">{item.label}</span>}
+              {activeView === item.id && sidebarOpen && <ChevronRight size={14} className="ml-auto opacity-60 shrink-0" />}
             </button>
           ))}
         </nav>
 
-        <div className="p-4 border-t border-slate-100 dark:border-gray-700">
+        <div className="p-2.5 border-t border-slate-200/80 dark:border-zinc-800">
           <button 
             onClick={() => setSidebarOpen(!sidebarOpen)}
-            className="w-full flex items-center gap-4 px-4 py-3 text-slate-500 dark:text-gray-400 hover:bg-slate-50 dark:hover:bg-gray-800 rounded-xl transition-all"
+            className="w-full flex items-center gap-3 px-3 py-2 text-[13px] font-medium text-slate-500 dark:text-zinc-400 hover:bg-slate-100/70 dark:hover:bg-zinc-900 rounded-lg transition-all"
           >
-            {sidebarOpen ? <X size={22} /> : <Menu size={22} />}
+            {sidebarOpen ? <X size={17} /> : <Menu size={17} />}
             {sidebarOpen && <span>Collapse</span>}
           </button>
         </div>
@@ -304,22 +304,22 @@ const App: React.FC = () => {
       {/* Main Content */}
       <main className="flex-1 flex flex-col h-screen overflow-hidden">
         {/* Header */}
-        <header className="h-20 bg-white dark:bg-black border-b border-slate-200 dark:border-gray-700 flex items-center justify-between px-4 md:px-8 shrink-0">
-          <div className="flex items-center gap-3 md:gap-4 min-w-0">
+        <header className="h-14 bg-white/90 dark:bg-zinc-950/90 backdrop-blur border-b border-slate-200/80 dark:border-zinc-800 flex items-center justify-between px-4 md:px-6 shrink-0">
+          <div className="flex items-center gap-3 min-w-0">
             <button
               onClick={() => setMobileNavOpen(prev => !prev)}
-              className="p-2 md:hidden text-slate-500 dark:text-gray-400 hover:bg-slate-50 dark:hover:bg-gray-800 rounded-lg"
+              className="p-1.5 md:hidden text-slate-500 dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-zinc-800 rounded-lg"
               aria-label="Toggle navigation menu"
             >
-              <Menu size={20} />
+              <Menu size={18} />
             </button>
-            <h2 className="text-lg md:text-xl font-semibold text-slate-800 dark:text-slate-200 truncate">
+            <h2 className="text-base font-semibold text-slate-900 dark:text-white truncate">
               {menuItems.find(i => i.id === activeView)?.label}
             </h2>
             {selectedProject && (
-              <div className="hidden sm:flex items-center gap-2 px-3 py-1 bg-indigo-50 dark:bg-gray-900 border border-indigo-100 dark:border-gray-700 rounded-full max-w-[360px]">
-                <div className="w-2 h-2 rounded-full bg-indigo-500 dark:bg-emerald-400 animate-pulse shrink-0" />
-                <span className="text-sm font-medium text-indigo-700 dark:text-white truncate">{selectedProject.title}</span>
+              <div className="hidden sm:flex items-center gap-2 px-2.5 py-1 bg-slate-100/80 dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 rounded-full max-w-[340px]">
+                <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
+                <span className="text-xs font-medium text-slate-700 dark:text-zinc-200 truncate">{selectedProject.title}</span>
                 <select
                   aria-label="Project status"
                   value={selectedProject.status}
@@ -328,7 +328,7 @@ const App: React.FC = () => {
                     handleUpdateProject({ ...selectedProject, status: nextStatus });
                     toast.success(`Status updated to ${nextStatus}`);
                   }}
-                  className="ml-1 text-[10px] font-bold uppercase tracking-wider bg-white dark:bg-black text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-gray-600 rounded-full px-2 py-0.5 cursor-pointer focus:outline-none"
+                  className="ml-0.5 text-[10px] font-semibold uppercase tracking-wide bg-white dark:bg-zinc-800 text-indigo-700 dark:text-indigo-300 border border-slate-200 dark:border-zinc-700 rounded-full px-2 py-0.5 cursor-pointer focus:outline-none"
                 >
                   <option value="ideation">Ideation</option>
                   <option value="planning">Planning</option>
@@ -339,23 +339,23 @@ const App: React.FC = () => {
             )}
           </div>
           
-          <div ref={headerMenusRef} className="flex items-center gap-2 md:gap-4 shrink-0">
+          <div ref={headerMenusRef} className="flex items-center gap-2 shrink-0">
             <button
               onClick={() => setCommandOpen(true)}
-              className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-gray-700 text-xs text-slate-500 dark:text-gray-400 hover:border-indigo-300 dark:hover:border-indigo-500 transition-colors"
+              className="hidden sm:flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-zinc-800 bg-slate-50/60 dark:bg-zinc-900 text-xs text-slate-500 dark:text-zinc-400 hover:border-indigo-400 transition-colors"
               aria-label="Open command palette"
               title="Quick Jump (Ctrl+K)"
             >
-              <Search size={14} />
+              <Search size={13} />
               <span className="hidden lg:inline">Quick Jump</span>
-              <kbd className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 dark:bg-gray-800 border border-slate-200 dark:border-gray-700">Ctrl+K</kbd>
+              <kbd className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700">Ctrl+K</kbd>
             </button>
             <button
               onClick={toggleTheme}
-              className="p-2 text-slate-500 hover:bg-slate-50 dark:text-gray-400 dark:hover:bg-gray-800 rounded-lg transition-colors"
+              className="p-1.5 text-slate-500 hover:bg-slate-100 dark:text-zinc-400 dark:hover:bg-zinc-800 rounded-lg transition-colors"
               aria-label="Toggle theme"
             >
-              {theme === 'light' ? <Moon size={20} /> : <Sun size={20} />}
+              {theme === 'light' ? <Moon size={17} /> : <Sun size={17} />}
             </button>
             <div className="relative">
               <button
@@ -363,19 +363,19 @@ const App: React.FC = () => {
                   setNotificationsOpen(prev => !prev);
                   setUserMenuOpen(false);
                 }}
-                className="relative p-2 text-slate-500 hover:bg-slate-50 dark:text-gray-400 dark:hover:bg-gray-800 rounded-lg transition-colors"
+                className="relative p-1.5 text-slate-500 hover:bg-slate-100 dark:text-zinc-400 dark:hover:bg-zinc-800 rounded-lg transition-colors"
                 aria-label="Notifications"
               >
-                <Bell size={20} />
+                <Bell size={17} />
                 {unreadCount > 0 && (
-                  <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 flex items-center justify-center bg-rose-500 text-white text-[10px] font-bold rounded-full border-2 border-white dark:border-black">
+                  <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-[16px] px-1 flex items-center justify-center bg-rose-500 text-white text-[9px] font-bold rounded-full border-2 border-white dark:border-zinc-950">
                     {unreadCount > 9 ? '9+' : unreadCount}
                   </span>
                 )}
               </button>
 
               {notificationsOpen && (
-                <div className="absolute right-0 top-full mt-2 w-80 bg-white dark:bg-gray-900 border border-slate-200 dark:border-gray-700 rounded-2xl shadow-xl z-50 overflow-hidden">
+                <div className="absolute right-0 top-full mt-2 w-80 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-xl shadow-xl z-50 overflow-hidden">
                   <div className="px-4 py-3 border-b border-slate-100 dark:border-gray-800 flex items-center justify-between">
                     <span className="text-sm font-bold text-slate-800 dark:text-white">
                       Notifications {unreadCount > 0 && `(${unreadCount})`}
@@ -446,23 +446,23 @@ const App: React.FC = () => {
                 </div>
               )}
             </div>
-            <div className="relative flex items-center gap-3 pl-6 border-l border-slate-200">
-              <div className="text-right hidden md:block">
-                <p className="text-sm font-semibold text-slate-800 dark:text-white">{currentUser.fullName}</p>
-                <p className="text-xs text-slate-500 dark:text-gray-400">{currentUser.headline || 'Team Member'}</p>
+            <div className="relative flex items-center gap-2.5 pl-3 border-l border-slate-200 dark:border-zinc-800">
+              <div className="text-right hidden md:block leading-tight">
+                <p className="text-xs font-semibold text-slate-800 dark:text-white">{currentUser.fullName}</p>
+                <p className="text-[11px] text-slate-500 dark:text-zinc-400">{currentUser.headline || 'Team Member'}</p>
               </div>
               <button
                 onClick={() => {
                   setUserMenuOpen(prev => !prev);
                   setNotificationsOpen(false);
                 }}
-                className="flex items-center gap-2"
+                className="flex items-center gap-1.5"
                 aria-label="Open profile menu"
               >
                 <img
                   src={currentUser.avatarUrl || 'https://picsum.photos/seed/user/40/40'}
                   alt="Profile"
-                  className="w-10 h-10 rounded-full border border-slate-200 dark:border-gray-600"
+                  className="w-8 h-8 rounded-full border border-slate-200 dark:border-zinc-700"
                 />
               </button>
 
@@ -493,7 +493,7 @@ const App: React.FC = () => {
         </header>
 
         {/* View Content */}
-        <div className="flex-1 overflow-y-auto p-4 md:p-8 scroll-smooth bg-slate-50/50 dark:bg-gray-900">
+        <div className="flex-1 overflow-y-auto p-4 md:p-6 scroll-smooth bg-slate-50/60 dark:bg-zinc-950">
           <Suspense
             fallback={
               <div className="flex flex-col items-center justify-center py-24 text-slate-400">

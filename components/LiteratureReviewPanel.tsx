@@ -97,30 +97,30 @@ const LiteratureReviewPanel: React.FC<Props> = ({ project }) => {
   };
 
   return (
-    <div className="max-w-6xl mx-auto space-y-6 animate-in fade-in duration-300">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div className="max-w-5xl mx-auto space-y-5 animate-in fade-in duration-300">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 className="text-3xl font-bold text-slate-900 dark:text-white flex items-center gap-2.5">
-            <BookMarked className="text-indigo-600 dark:text-indigo-400" size={28} />
+          <h2 className="text-xl font-semibold text-slate-900 dark:text-white flex items-center gap-2">
+            <BookMarked className="text-indigo-600 dark:text-indigo-400" size={20} />
             Literature Review & Citations
           </h2>
-          <p className="text-sm text-slate-500 dark:text-gray-400 mt-1">
+          <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
             Search live peer-reviewed papers via CrossRef (free, zero AI credits) and export BibTeX references.
           </p>
         </div>
-        <div className="flex bg-white dark:bg-gray-800 border border-slate-200 dark:border-gray-700 p-1 rounded-xl shrink-0">
+        <div className="flex bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 p-1 rounded-xl shrink-0">
           <button
             onClick={() => setTab('search')}
-            className={`px-4 py-1.5 text-sm font-semibold rounded-lg transition-colors ${
-              tab === 'search' ? 'bg-indigo-600 text-white' : 'text-slate-500 dark:text-gray-300'
+            className={`px-3 py-1 text-xs font-semibold rounded-lg transition-colors ${
+              tab === 'search' ? 'bg-indigo-600 text-white' : 'text-slate-500 dark:text-zinc-300'
             }`}
           >
             Live Search
           </button>
           <button
             onClick={() => setTab('saved')}
-            className={`px-4 py-1.5 text-sm font-semibold rounded-lg transition-colors ${
-              tab === 'saved' ? 'bg-indigo-600 text-white' : 'text-slate-500 dark:text-gray-300'
+            className={`px-3 py-1 text-xs font-semibold rounded-lg transition-colors ${
+              tab === 'saved' ? 'bg-indigo-600 text-white' : 'text-slate-500 dark:text-zinc-300'
             }`}
           >
             Saved ({saved.length})
@@ -130,22 +130,22 @@ const LiteratureReviewPanel: React.FC<Props> = ({ project }) => {
 
       {tab === 'search' && (
         <>
-          <form onSubmit={handleSearch} className="flex gap-3">
+          <form onSubmit={handleSearch} className="flex gap-2.5">
             <div className="relative flex-1">
-              <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
+              <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
               <input
                 value={query}
                 onChange={e => setQuery(e.target.value)}
                 placeholder="Search IEEE / CrossRef papers (e.g., smart campus energy IoT machine learning)"
-                className="w-full pl-11 pr-4 py-3 rounded-2xl border border-slate-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-sm text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-300"
+                className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-400"
               />
             </div>
             <button
               type="submit"
               disabled={loading}
-              className="px-6 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold flex items-center gap-2 disabled:opacity-60 shrink-0"
+              className="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold flex items-center gap-1.5 disabled:opacity-60 shrink-0"
             >
-              {loading ? <Loader2 size={16} className="animate-spin" /> : <Search size={16} />}
+              {loading ? <Loader2 size={14} className="animate-spin" /> : <Search size={14} />}
               Search
             </button>
           </form>

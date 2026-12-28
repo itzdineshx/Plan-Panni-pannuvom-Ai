@@ -118,11 +118,11 @@ const VivaPrepPanel: React.FC<Props> = ({ project }) => {
   }, [project.id]);
 
   return (
-    <div className="max-w-4xl mx-auto space-y-8 animate-in fade-in duration-500">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div className="max-w-4xl mx-auto space-y-5 animate-in fade-in duration-300">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 className="text-3xl font-bold text-slate-800 dark:text-white">Viva Voce Preparation</h2>
-          <p className="text-slate-500 dark:text-gray-400 mt-1">
+          <h2 className="text-xl font-semibold text-slate-900 dark:text-white">Viva Voce Preparation</h2>
+          <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
             Master your project defense with AI-predicted questions.
             {fromCache && <span className="ml-2 text-xs text-emerald-600 dark:text-emerald-400 font-semibold">(Loaded from saved cache)</span>}
           </p>
@@ -136,13 +136,13 @@ const VivaPrepPanel: React.FC<Props> = ({ project }) => {
                   setQuizIndex(0);
                   setQuizRevealed(false);
                 }}
-                className={`flex items-center gap-2 font-bold px-4 py-2 rounded-xl transition-all border ${
+                className={`flex items-center gap-1.5 font-semibold text-xs px-3 py-1.5 rounded-lg transition-all border ${
                   quizMode
                     ? 'bg-emerald-600 text-white border-emerald-600 hover:bg-emerald-700'
                     : 'text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800 hover:bg-emerald-50 dark:hover:bg-emerald-950/40'
                 }`}
               >
-                <GraduationCap size={16} />
+                <GraduationCap size={14} />
                 {quizMode ? 'Exit Quiz' : 'Mock Quiz'}
               </button>
               <button
@@ -150,28 +150,28 @@ const VivaPrepPanel: React.FC<Props> = ({ project }) => {
                   exportVivaQuestionsPDF(project.title, questions);
                   toast.success('Viva Q&A exported as PDF');
                 }}
-                className="flex items-center gap-2 text-indigo-600 dark:text-indigo-400 font-bold px-4 py-2 rounded-xl hover:bg-indigo-50 dark:hover:bg-indigo-950/40 transition-all border border-indigo-200 dark:border-indigo-800"
+                className="flex items-center gap-1.5 text-indigo-600 dark:text-indigo-400 font-semibold text-xs px-3 py-1.5 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-950/40 transition-all border border-indigo-200 dark:border-indigo-800"
                 title="Export questions and answers to PDF"
               >
-                <Download size={16} />
+                <Download size={14} />
                 Export PDF
               </button>
               <button
                 onClick={handleRegenerate}
                 disabled={loading}
-                className="flex items-center gap-2 text-amber-600 font-bold px-4 py-2 rounded-xl hover:bg-amber-50 dark:hover:bg-amber-950/40 transition-all border border-amber-200 dark:border-amber-800"
+                className="flex items-center gap-1.5 text-amber-600 font-semibold text-xs px-3 py-1.5 rounded-lg hover:bg-amber-50 dark:hover:bg-amber-950/40 transition-all border border-amber-200 dark:border-amber-800"
                 title="Generate a fresh set of questions"
               >
-                {loading ? <Loader2 size={18} className="animate-spin" /> : <RotateCcw size={18} />}
+                {loading ? <Loader2 size={14} className="animate-spin" /> : <RotateCcw size={14} />}
                 Regenerate
               </button>
               <button
                 onClick={handleClearCache}
                 disabled={loading}
-                className="flex items-center gap-2 text-red-500 font-medium px-3 py-2 rounded-xl hover:bg-red-50 dark:hover:bg-red-950/40 transition-all border border-red-100 dark:border-red-900"
+                className="flex items-center gap-1.5 text-rose-500 font-medium text-xs px-2.5 py-1.5 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-all border border-rose-200 dark:border-rose-900"
                 title="Clear cached questions"
               >
-                <Trash2 size={16} />
+                <Trash2 size={14} />
               </button>
             </>
           )}
@@ -192,9 +192,9 @@ const VivaPrepPanel: React.FC<Props> = ({ project }) => {
       )}
 
       {loading && questions.length === 0 ? (
-        <div className="bg-white dark:bg-gray-200 p-20 rounded-[32px] border border-slate-200 dark:border-gray-300 flex flex-col items-center justify-center">
-          <Loader2 size={48} className="text-indigo-600 animate-spin mb-4" />
-          <p className="text-slate-500 dark:text-gray-700 font-medium">Analyzing project for potential questions...</p>
+        <div className="bg-white dark:bg-zinc-900 p-12 rounded-2xl border border-slate-200 dark:border-zinc-800 flex flex-col items-center justify-center">
+          <Loader2 size={32} className="text-indigo-600 animate-spin mb-3" />
+          <p className="text-xs text-slate-500 dark:text-zinc-400 font-medium">Analyzing project for potential questions...</p>
         </div>
       ) : quizMode && questions.length > 0 ? (
         <div className="bg-white dark:bg-gray-800 border border-slate-200 dark:border-gray-700 rounded-[32px] p-8 space-y-6 shadow-sm">
@@ -256,43 +256,43 @@ const VivaPrepPanel: React.FC<Props> = ({ project }) => {
           )}
         </div>
       ) : (
-        <div className="space-y-4">
+        <div className="space-y-2.5">
           {questions.map((q, idx) => (
             <div 
               key={idx}
-              className={`bg-white dark:bg-gray-200 rounded-[24px] border transition-all overflow-hidden ${
-                expandedIndex === idx ? 'border-indigo-500 ring-4 ring-indigo-50 shadow-xl' : 'border-slate-100 hover:border-slate-300'
+              className={`bg-white dark:bg-zinc-900 rounded-2xl border transition-all overflow-hidden ${
+                expandedIndex === idx ? 'border-indigo-500 ring-2 ring-indigo-500/20' : 'border-slate-200/80 dark:border-zinc-800 hover:border-slate-300 dark:hover:border-zinc-700'
               }`}
             >
               <button 
                 onClick={() => setExpandedIndex(expandedIndex === idx ? null : idx)}
-                className="w-full text-left p-6 flex items-start gap-4"
+                className="w-full text-left p-4 flex items-start gap-3"
               >
-                <div className={`p-2 rounded-lg shrink-0 ${expandedIndex === idx ? 'bg-indigo-600 text-white' : 'bg-slate-50 text-slate-400'}`}>
-                  <HelpCircle size={20} />
+                <div className={`p-1.5 rounded-lg shrink-0 ${expandedIndex === idx ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-zinc-800 text-slate-400'}`}>
+                  <HelpCircle size={16} />
                 </div>
-                <div className="flex-1 pt-1">
-                  <h4 className="font-bold text-slate-800 leading-snug">{q.question}</h4>
+                <div className="flex-1 pt-0.5">
+                  <h4 className="text-sm font-semibold text-slate-800 dark:text-white leading-snug">{q.question}</h4>
                 </div>
-                <div className="pt-1 text-slate-300">
-                  {expandedIndex === idx ? <ChevronUp size={20} /> : <ChevronDown size={20} />}
+                <div className="pt-0.5 text-slate-400">
+                  {expandedIndex === idx ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
                 </div>
               </button>
 
               {expandedIndex === idx && (
-                <div className="px-6 pb-8 space-y-6 animate-in slide-in-from-top-2 duration-300">
-                  <div className="bg-emerald-50/50 p-6 rounded-2xl border border-emerald-100">
-                    <div className="flex items-center gap-2 mb-3 text-emerald-700 font-bold text-sm uppercase tracking-wider">
-                      <Lightbulb size={16} /> Simple Explanation
+                <div className="px-4 pb-5 space-y-3 animate-in slide-in-from-top-2 duration-200">
+                  <div className="bg-emerald-50/70 dark:bg-emerald-950/30 p-4 rounded-xl border border-emerald-200/80 dark:border-emerald-900">
+                    <div className="flex items-center gap-1.5 mb-1.5 text-emerald-700 dark:text-emerald-400 font-semibold text-xs uppercase tracking-wider">
+                      <Lightbulb size={13} /> Simple Explanation
                     </div>
-                    <p className="text-slate-700 leading-relaxed italic">"{q.answerSimple}"</p>
+                    <p className="text-xs md:text-sm text-slate-700 dark:text-zinc-200 leading-relaxed italic">"{q.answerSimple}"</p>
                   </div>
 
-                  <div className="bg-indigo-50/50 p-6 rounded-2xl border border-indigo-100">
-                    <div className="flex items-center gap-2 mb-3 text-indigo-700 font-bold text-sm uppercase tracking-wider">
-                      <BookOpen size={16} /> Advanced Justification
+                  <div className="bg-indigo-50/70 dark:bg-indigo-950/30 p-4 rounded-xl border border-indigo-200/80 dark:border-indigo-900">
+                    <div className="flex items-center gap-1.5 mb-1.5 text-indigo-700 dark:text-indigo-400 font-semibold text-xs uppercase tracking-wider">
+                      <BookOpen size={13} /> Advanced Justification
                     </div>
-                    <p className="text-slate-700 leading-relaxed font-medium">{q.answerAdvanced}</p>
+                    <p className="text-xs md:text-sm text-slate-700 dark:text-zinc-200 leading-relaxed font-medium">{q.answerAdvanced}</p>
                   </div>
                 </div>
               )}

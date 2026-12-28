@@ -113,14 +113,14 @@ const ReviewStudioPanel: React.FC<Props> = ({ project, teamMembers, onNavigate }
   const diffDays = (iso: string) => Math.max(0, Math.round((new Date(iso).getTime() - startBase) / 86_400_000));
 
   return (
-    <div className="max-w-6xl mx-auto space-y-8 animate-in fade-in duration-300">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div className="max-w-5xl mx-auto space-y-5 animate-in fade-in duration-300">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 className="text-3xl font-bold text-slate-900 dark:text-white flex items-center gap-2.5">
-            <Award className="text-indigo-600 dark:text-indigo-400" size={28} />
+          <h2 className="text-xl font-semibold text-slate-900 dark:text-white flex items-center gap-2">
+            <Award className="text-indigo-600 dark:text-indigo-400" size={20} />
             Review Studio & CPM Timeline
           </h2>
-          <p className="text-sm text-slate-500 dark:text-gray-400 mt-1">
+          <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
             Live rubric readiness score, interactive critical-path Gantt timeline, and one-click slide deck outline.
           </p>
         </div>
@@ -129,30 +129,30 @@ const ReviewStudioPanel: React.FC<Props> = ({ project, teamMembers, onNavigate }
             downloadSlideDeckMarkdown(project);
             toast.success('Exported Review Slide Deck (.md)');
           }}
-          className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold flex items-center gap-2 shrink-0"
+          className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold flex items-center gap-1.5 shrink-0"
         >
-          <Presentation size={16} /> Export Review Deck
+          <Presentation size={14} /> Export Review Deck
         </button>
       </div>
 
       {/* Readiness Score */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-4 bg-white dark:bg-gray-800 border border-slate-200 dark:border-gray-700 rounded-3xl p-8 flex flex-col items-center justify-center text-center">
-          <p className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-3">Overall Readiness</p>
-          <div className={`text-6xl font-extrabold mb-2 ${
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div className="lg:col-span-4 bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 rounded-2xl p-6 flex flex-col items-center justify-center text-center">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">Overall Readiness</p>
+          <div className={`text-4xl font-bold tabular-nums mb-1.5 ${
             totalScore >= 80 ? 'text-emerald-600 dark:text-emerald-400' : totalScore >= 50 ? 'text-amber-500' : 'text-rose-500'
           }`}>
             {totalScore}
-            <span className="text-2xl text-slate-400 font-semibold">/100</span>
+            <span className="text-lg text-slate-400 font-semibold">/100</span>
           </div>
-          <p className="text-xs text-slate-500 dark:text-gray-400">
+          <p className="text-xs text-slate-500 dark:text-zinc-400">
             {totalScore >= 80
               ? 'Ready for faculty review & viva defense!'
               : totalScore >= 50
                 ? 'Good progress — close the remaining gaps below.'
                 : 'Early stage — complete docs, tasks, and viva prep.'}
           </p>
-          <div className="w-full h-2.5 bg-slate-100 dark:bg-gray-700 rounded-full mt-5 overflow-hidden">
+          <div className="w-full h-2 bg-slate-100 dark:bg-zinc-800 rounded-full mt-4 overflow-hidden">
             <div
               className={`h-full rounded-full transition-all duration-500 ${
                 totalScore >= 80 ? 'bg-emerald-500' : totalScore >= 50 ? 'bg-amber-500' : 'bg-rose-500'
@@ -162,35 +162,35 @@ const ReviewStudioPanel: React.FC<Props> = ({ project, teamMembers, onNavigate }
           </div>
         </div>
 
-        <div className="lg:col-span-8 bg-white dark:bg-gray-800 border border-slate-200 dark:border-gray-700 rounded-3xl p-6 space-y-3">
+        <div className="lg:col-span-8 bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 rounded-2xl p-4 space-y-2.5">
           {rubric.map(item => {
             const complete = item.score >= item.max;
             return (
               <div
                 key={item.label}
-                className="flex items-center justify-between gap-4 p-3.5 rounded-2xl bg-slate-50 dark:bg-gray-900/60 border border-slate-100 dark:border-gray-700"
+                className="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-50/70 dark:bg-zinc-950/60 border border-slate-200/60 dark:border-zinc-800"
               >
-                <div className="flex items-start gap-3 min-w-0">
+                <div className="flex items-start gap-2.5 min-w-0">
                   {complete ? (
-                    <CheckCircle2 size={18} className="text-emerald-500 mt-0.5 shrink-0" />
+                    <CheckCircle2 size={16} className="text-emerald-500 mt-0.5 shrink-0" />
                   ) : (
-                    <AlertCircle size={18} className="text-amber-500 mt-0.5 shrink-0" />
+                    <AlertCircle size={16} className="text-amber-500 mt-0.5 shrink-0" />
                   )}
                   <div className="min-w-0">
-                    <p className="text-sm font-bold text-slate-800 dark:text-white">{item.label}</p>
-                    <p className="text-xs text-slate-500 dark:text-gray-400 truncate">{item.detail}</p>
+                    <p className="text-xs font-semibold text-slate-800 dark:text-white">{item.label}</p>
+                    <p className="text-[11px] text-slate-500 dark:text-zinc-400 truncate">{item.detail}</p>
                   </div>
                 </div>
-                <div className="flex items-center gap-3 shrink-0">
-                  <span className="text-xs font-bold text-slate-700 dark:text-gray-200">
+                <div className="flex items-center gap-2.5 shrink-0">
+                  <span className="text-xs font-semibold tabular-nums text-slate-700 dark:text-zinc-200">
                     {item.score}/{item.max}
                   </span>
                   {!complete && (
                     <button
                       onClick={() => onNavigate(item.target)}
-                      className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1"
+                      className="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-0.5"
                     >
-                      Improve <ArrowRight size={12} />
+                      Improve <ArrowRight size={11} />
                     </button>
                   )}
                 </div>
@@ -201,14 +201,14 @@ const ReviewStudioPanel: React.FC<Props> = ({ project, teamMembers, onNavigate }
       </div>
 
       {/* Interactive CPM Gantt Timeline */}
-      <div className="bg-white dark:bg-gray-800 border border-slate-200 dark:border-gray-700 rounded-3xl p-6 md:p-8 space-y-5">
+      <div className="bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 rounded-2xl p-5 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
-            <h3 className="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <CalendarRange size={20} className="text-indigo-600 dark:text-indigo-400" />
+            <h3 className="text-base font-semibold text-slate-900 dark:text-white flex items-center gap-2">
+              <CalendarRange size={17} className="text-indigo-600 dark:text-indigo-400" />
               Interactive CPM Gantt Timeline
             </h3>
-            <p className="text-xs text-slate-500 dark:text-gray-400 mt-0.5">
+            <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
               Critical path span: <strong>{schedule.criticalPathLength} day(s)</strong> • Total remaining effort: <strong>{schedule.totalEstimatedHours} hrs</strong>
             </p>
           </div>
