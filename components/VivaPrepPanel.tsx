@@ -12,9 +12,12 @@ import {
   ChevronUp,
   Database,
   RotateCcw,
-  Trash2
+  Trash2,
+  Download
 } from 'lucide-react';
 import { geminiService } from '../services/geminiService';
+import { exportVivaQuestionsPDF } from '../services/exportService';
+import { toast } from '../services/toastService';
 
 // LocalStorage-backed cache keyed by project id
 const getVivaCacheKey = (projectId: string) => `ppp_viva_${projectId}`;
@@ -109,18 +112,32 @@ const VivaPrepPanel: React.FC<Props> = ({ project }) => {
 
   return (
     <div className="max-w-4xl mx-auto space-y-8 animate-in fade-in duration-500">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-3xl font-bold text-slate-800">Viva Voce Preparation</h2>
-          <p className="text-slate-500 mt-1">Master your project defense with AI-predicted questions.</p>
+          <h2 className="text-3xl font-bold text-slate-800 dark:text-white">Viva Voce Preparation</h2>
+          <p className="text-slate-500 dark:text-gray-400 mt-1">
+            Master your project defense with AI-predicted questions.
+            {fromCache && <span className="ml-2 text-xs text-emerald-600 dark:text-emerald-400 font-semibold">(Loaded from saved cache)</span>}
+          </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
           {questions.length > 0 && (
             <>
               <button
+                onClick={() => {
+                  exportVivaQuestionsPDF(project.title, questions);
+                  toast.success('Viva Q&A exported as PDF');
+                }}
+                className="flex items-center gap-2 text-indigo-600 dark:text-indigo-400 font-bold px-4 py-2 rounded-xl hover:bg-indigo-50 dark:hover:bg-indigo-950/40 transition-all border border-indigo-200 dark:border-indigo-800"
+                title="Export questions and answers to PDF"
+              >
+                <Download size={16} />
+                Export PDF
+              </button>
+              <button
                 onClick={handleRegenerate}
                 disabled={loading}
-                className="flex items-center gap-2 text-amber-600 font-bold px-4 py-2 rounded-xl hover:bg-amber-50 transition-all border border-amber-200"
+                className="flex items-center gap-2 text-amber-600 font-bold px-4 py-2 rounded-xl hover:bg-amber-50 dark:hover:bg-amber-950/40 transition-all border border-amber-200 dark:border-amber-800"
                 title="Generate a fresh set of questions"
               >
                 {loading ? <Loader2 size={18} className="animate-spin" /> : <RotateCcw size={18} />}
@@ -129,7 +146,7 @@ const VivaPrepPanel: React.FC<Props> = ({ project }) => {
               <button
                 onClick={handleClearCache}
                 disabled={loading}
-                className="flex items-center gap-2 text-red-500 font-medium px-3 py-2 rounded-xl hover:bg-red-50 transition-all border border-red-100"
+                className="flex items-center gap-2 text-red-500 font-medium px-3 py-2 rounded-xl hover:bg-red-50 dark:hover:bg-red-950/40 transition-all border border-red-100 dark:border-red-900"
                 title="Clear cached questions"
               >
                 <Trash2 size={16} />

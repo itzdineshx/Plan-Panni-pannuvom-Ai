@@ -18,10 +18,12 @@ import {
   ArrowRight,
   FileText,
   ListChecks,
-  MessageSquare
+  MessageSquare,
+  Upload,
+  FileJson
 } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
-import { downloadProjectSummaryReport, shareProjectSummary } from '../services/exportService';
+import { downloadProjectSummaryReport, shareProjectSummary, exportProjectBackupJSON } from '../services/exportService';
 import { toast } from '../services/toastService';
 
 interface Props {
@@ -31,6 +33,7 @@ interface Props {
   onNewProject: () => void;
   onNavigate?: (view: AppView) => void;
   onDeleteProject?: (id: string) => void;
+  onImportProject?: (project: Project) => void;
 }
 
 const ProjectDashboard: React.FC<Props> = ({
@@ -40,8 +43,36 @@ const ProjectDashboard: React.FC<Props> = ({
   onNewProject,
   onNavigate,
   onDeleteProject,
+  onImportProject,
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
+  const importInputRef = React.useRef<HTMLInputElement>(null);
+
+  const handleImportFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file || !onImportProject) return;
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text) as Project;
+      if (!parsed || !parsed.title) {
+        throw new Error('Invalid project backup file.');
+      }
+      const imported: Project = {
+        ...parsed,
+        id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
+        tasks: Array.isArray(parsed.tasks) ? parsed.tasks : [],
+        techStack: Array.isArray(parsed.techStack) ? parsed.techStack : [],
+        algorithms: Array.isArray(parsed.algorithms) ? parsed.algorithms : [],
+        datasets: Array.isArray(parsed.datasets) ? parsed.datasets : [],
+        roadmap: Array.isArray(parsed.roadmap) ? parsed.roadmap : [],
+        vivaQuestions: Array.isArray(parsed.vivaQuestions) ? parsed.vivaQuestions : [],
+      };
+      onImportProject(imported);
+    } catch (err: any) {
+      toast.error(err?.message || 'Failed to import project JSON.');
+    }
+  };
   const filteredProjects = projects.filter(p => {
     const q = searchQuery.trim().toLowerCase();
     if (!q) return true;
@@ -101,13 +132,34 @@ const ProjectDashboard: React.FC<Props> = ({
         <p className="text-slate-500 dark:text-gray-300 max-w-md mb-8">
           Start your academic journey by generating a new project idea using our AI ideation wizard.
         </p>
-        <button 
-          onClick={onNewProject}
-          className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-8 py-3 rounded-xl font-semibold transition-all shadow-lg shadow-indigo-200"
-        >
-          <Plus size={20} />
-          New Project Ideation
-        </button>
+        <div className="flex items-center gap-3 flex-wrap justify-center">
+          <button 
+            onClick={onNewProject}
+            className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-8 py-3 rounded-xl font-semibold transition-all shadow-lg shadow-indigo-200 dark:shadow-none"
+          >
+            <Plus size={20} />
+            New Project Ideation
+          </button>
+          {onImportProject && (
+            <>
+              <input
+                ref={importInputRef}
+                type="file"
+                accept="application/json,.json"
+                onChange={handleImportFile}
+                className="hidden"
+                aria-label="Import project backup JSON"
+              />
+              <button
+                onClick={() => importInputRef.current?.click()}
+                className="flex items-center gap-2 px-6 py-3 rounded-xl border border-slate-300 dark:border-gray-600 text-slate-700 dark:text-gray-200 font-semibold hover:border-indigo-400 transition-all"
+              >
+                <Upload size={18} />
+                Import Backup
+              </button>
+            </>
+          )}
+        </div>
       </div>
     );
   }
@@ -120,7 +172,36 @@ const ProjectDashboard: React.FC<Props> = ({
             <h3 className="text-lg font-bold text-slate-800 dark:text-white">Project Summary</h3>
             <p className="text-sm text-slate-500 dark:text-gray-300">Share a quick status update with your team.</p>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
+            {onImportProject && (
+              <>
+                <input
+                  ref={importInputRef}
+                  type="file"
+                  accept="application/json,.json"
+                  onChange={handleImportFile}
+                  className="hidden"
+                  aria-label="Import project backup JSON"
+                />
+                <button
+                  onClick={() => importInputRef.current?.click()}
+                  className="flex items-center gap-2 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-gray-600 text-slate-600 dark:text-gray-200 text-sm font-semibold hover:border-indigo-200 dark:hover:border-indigo-500 transition-colors"
+                  title="Import project JSON backup"
+                >
+                  <Upload size={15} /> Import
+                </button>
+              </>
+            )}
+            <button
+              onClick={() => {
+                exportProjectBackupJSON(selectedProject);
+                toast.success('Project JSON backup downloaded');
+              }}
+              className="flex items-center gap-2 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-gray-600 text-slate-600 dark:text-gray-200 text-sm font-semibold hover:border-indigo-200 dark:hover:border-indigo-500 transition-colors"
+              title="Export full project backup as JSON"
+            >
+              <FileJson size={15} /> Backup JSON
+            </button>
             <button
               onClick={() => {
                 shareProjectSummary(selectedProject)

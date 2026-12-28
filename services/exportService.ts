@@ -199,3 +199,69 @@ export function downloadProjectSummaryReport(project: Project): void {
   const filename = `${project.title.replace(/\s+/g, '_')}_summary.txt`;
   downloadBlob(new Blob([summary], { type: 'text/plain' }), filename);
 }
+
+export function exportProjectBackupJSON(project: Project): void {
+  const filename = `${project.title.replace(/\s+/g, '_')}_backup.json`;
+  const payload = JSON.stringify(project, null, 2);
+  downloadBlob(new Blob([payload], { type: 'application/json' }), filename);
+}
+
+export function exportVivaQuestionsPDF(
+  projectTitle: string,
+  questions: { question: string; answerSimple: string; answerAdvanced: string }[]
+): void {
+  const doc = new jsPDF({ unit: 'pt', format: 'a4' });
+  const marginX = 48;
+  const marginY = 56;
+  const lineHeight = 15;
+  const pageHeight = doc.internal.pageSize.getHeight();
+  const maxWidth = doc.internal.pageSize.getWidth() - marginX * 2;
+  let y = marginY;
+
+  const ensureSpace = (needed = lineHeight) => {
+    if (y + needed > pageHeight - marginY) {
+      doc.addPage();
+      y = marginY;
+    }
+  };
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(17);
+  doc.text(`Viva Voce Preparation: ${projectTitle}`, marginX, y);
+  y += 28;
+
+  questions.forEach((q, idx) => {
+    ensureSpace(48);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(12);
+    const qLines = doc.splitTextToSize(`Q${idx + 1}. ${q.question}`, maxWidth);
+    qLines.forEach((line: string) => {
+      ensureSpace();
+      doc.text(line, marginX, y);
+      y += lineHeight;
+    });
+    y += 4;
+
+    doc.setFont('helvetica', 'italic');
+    doc.setFontSize(10);
+    const simpleLines = doc.splitTextToSize(`Simple: ${q.answerSimple}`, maxWidth);
+    simpleLines.forEach((line: string) => {
+      ensureSpace();
+      doc.text(line, marginX + 8, y);
+      y += lineHeight - 1;
+    });
+    y += 4;
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(10);
+    const advLines = doc.splitTextToSize(`Advanced: ${q.answerAdvanced}`, maxWidth);
+    advLines.forEach((line: string) => {
+      ensureSpace();
+      doc.text(line, marginX + 8, y);
+      y += lineHeight - 1;
+    });
+    y += 14;
+  });
+
+  doc.save(`${projectTitle.replace(/\s+/g, '_')}_viva_prep.pdf`);
+}

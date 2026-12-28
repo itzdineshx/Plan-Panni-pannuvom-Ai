@@ -119,6 +119,8 @@ const App: React.FC = () => {
     return () => window.removeEventListener('storage', handleStorage);
   }, [currentUser?.id]);
 
+  const selectedProject = projects.find(p => p.id === selectedProjectId);
+
   useEffect(() => {
     if (!selectedProject) return;
     if (selectedProject.tasks?.length) {
@@ -129,8 +131,6 @@ const App: React.FC = () => {
       checkMilestoneAlerts(selectedProject.roadmap);
     }
   }, [selectedProject]);
-
-  const selectedProject = projects.find(p => p.id === selectedProjectId);
 
   const handleAddProject = (newProject: Project) => {
     setProjects(prev => [...prev, newProject]);
@@ -460,6 +460,11 @@ const App: React.FC = () => {
               onNewProject={() => setActiveView('ideation')}
               onNavigate={setActiveView}
               onDeleteProject={handleDeleteProject}
+              onImportProject={(imported) => {
+                setProjects(prev => [...prev, imported]);
+                setSelectedProjectId(imported.id);
+                toast.success(`Imported "${imported.title}"`);
+              }}
               selectedProjectId={selectedProjectId}
             />
           )}

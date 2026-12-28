@@ -131,8 +131,8 @@ export function checkTaskAlerts(tasks: Task[]): AppNotification[] {
       }
     }
 
-    // Critical path alert
-    if (task.criticalPath && task.status !== 'done' && task.status !== 'in-progress') {
+    // Critical path alert (status is already guaranteed !== 'done' above)
+    if (task.criticalPath && task.status !== 'in-progress') {
       const existing = notifications.find(
         n => n.type === 'critical-path' && n.relatedTaskId === task.id
       );

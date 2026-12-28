@@ -77,37 +77,37 @@ const GuidancePanel: React.FC<Props> = ({ project }) => {
           </div>
 
           {/* Datasets & Sources */}
-          <div className="bg-white p-8 rounded-[40px] border border-slate-200 shadow-sm">
+          <div className="bg-white dark:bg-gray-800 p-8 rounded-[40px] border border-slate-200 dark:border-gray-700 shadow-sm">
             <div className="flex items-center gap-3 mb-8">
-              <div className="bg-rose-50 p-2 rounded-lg text-rose-600"><Database size={24} /></div>
-              <h3 className="text-xl font-bold text-slate-800">Data Engineering</h3>
+              <div className="bg-rose-50 dark:bg-rose-900/40 p-2 rounded-lg text-rose-600 dark:text-rose-400"><Database size={24} /></div>
+              <h3 className="text-xl font-bold text-slate-800 dark:text-white">Data Engineering</h3>
             </div>
             <div className="space-y-4">
               {project.datasets?.map((ds, i) => (
-                <div key={i} className="p-5 bg-slate-50 border border-slate-100 rounded-3xl group">
-                  <h4 className="text-sm font-bold text-slate-800 mb-1">{ds.name}</h4>
-                  <p className="text-[11px] text-slate-500 mb-3 line-clamp-2">{ds.description}</p>
+                <div key={i} className="p-5 bg-slate-50 dark:bg-gray-900/60 border border-slate-100 dark:border-gray-700 rounded-3xl group">
+                  <h4 className="text-sm font-bold text-slate-800 dark:text-white mb-1">{ds.name}</h4>
+                  <p className="text-[11px] text-slate-500 dark:text-gray-300 mb-3 line-clamp-2">{ds.description}</p>
                   <a 
                     href={ds.url} 
                     target="_blank" 
                     rel="noopener noreferrer"
-                    className="flex items-center gap-1.5 text-[10px] font-bold text-rose-600 hover:text-rose-700 transition-colors uppercase tracking-wider"
+                    className="flex items-center gap-1.5 text-[10px] font-bold text-rose-600 dark:text-rose-400 hover:text-rose-700 dark:hover:text-rose-300 transition-colors uppercase tracking-wider"
                   >
                     <ExternalLink size={12} /> Source: {ds.source}
                   </a>
                 </div>
               ))}
               {!project.datasets?.length && (
-                <div className="p-4 bg-slate-50 rounded-2xl text-xs text-slate-400 italic">No specific datasets identified. Consider generating synthetic data or using web scraping.</div>
+                <div className="p-4 bg-slate-50 dark:bg-gray-900/60 rounded-2xl text-xs text-slate-400 italic">No specific datasets identified. Consider generating synthetic data or using web scraping.</div>
               )}
             </div>
           </div>
 
           {/* Resources */}
-          <div className="bg-white p-8 rounded-[40px] border border-slate-200 shadow-sm">
+          <div className="bg-white dark:bg-gray-800 p-8 rounded-[40px] border border-slate-200 dark:border-gray-700 shadow-sm">
             <div className="flex items-center gap-3 mb-8">
-              <div className="bg-emerald-50 p-2 rounded-lg text-emerald-600"><BookOpen size={24} /></div>
-              <h3 className="text-xl font-bold text-slate-800">Learning Hub</h3>
+              <div className="bg-emerald-50 dark:bg-emerald-900/40 p-2 rounded-lg text-emerald-600 dark:text-emerald-400"><BookOpen size={24} /></div>
+              <h3 className="text-xl font-bold text-slate-800 dark:text-white">Learning Hub</h3>
             </div>
             <div className="space-y-4">
               {project.learningResources?.map((resource, i) => (
@@ -116,11 +116,11 @@ const GuidancePanel: React.FC<Props> = ({ project }) => {
                   href={resource.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex flex-col p-5 bg-white border border-slate-100 rounded-3xl hover:border-emerald-300 hover:shadow-md transition-all group"
+                  className="flex flex-col p-5 bg-white dark:bg-gray-900/60 border border-slate-100 dark:border-gray-700 rounded-3xl hover:border-emerald-300 dark:hover:border-emerald-500 hover:shadow-md transition-all group"
                 >
                   <div className="flex items-center gap-2 mb-2">
                     {getResourceIcon(resource.type)}
-                    <span className="text-xs font-bold text-slate-700 group-hover:text-emerald-700 line-clamp-1">{resource.title}</span>
+                    <span className="text-xs font-bold text-slate-700 dark:text-gray-200 group-hover:text-emerald-700 dark:group-hover:text-emerald-400 line-clamp-1">{resource.title}</span>
                     <ExternalLink size={12} className="ml-auto text-slate-300 group-hover:text-emerald-400" />
                   </div>
                   <p className="text-[11px] text-slate-400 line-clamp-2 leading-relaxed">{resource.description}</p>
@@ -159,28 +159,28 @@ const GuidancePanel: React.FC<Props> = ({ project }) => {
           </div>
 
           {/* Algorithms Deep Dive */}
-          <div className="bg-white p-10 rounded-[40px] border border-slate-200 shadow-sm">
+          <div className="bg-white dark:bg-gray-800 p-8 md:p-10 rounded-[40px] border border-slate-200 dark:border-gray-700 shadow-sm">
             <div className="flex items-center gap-3 mb-10">
-              <div className="bg-rose-50 p-2 rounded-lg text-rose-600"><Binary size={24} /></div>
-              <h3 className="text-2xl font-bold text-slate-800">Core Algorithms & Logic</h3>
+              <div className="bg-rose-50 dark:bg-rose-900/40 p-2 rounded-lg text-rose-600 dark:text-rose-400"><Binary size={24} /></div>
+              <h3 className="text-2xl font-bold text-slate-800 dark:text-white">Core Algorithms & Logic</h3>
             </div>
             <div className="space-y-6">
               {project.algorithms.map((algo, i) => (
-                <div key={i} className="p-8 bg-slate-50 border border-slate-100 rounded-[32px] hover:bg-white hover:shadow-xl hover:border-rose-200 transition-all group">
+                <div key={i} className="p-8 bg-slate-50 dark:bg-gray-900/60 border border-slate-100 dark:border-gray-700 rounded-[32px] hover:bg-white dark:hover:bg-gray-900 hover:shadow-xl hover:border-rose-200 dark:hover:border-rose-500 transition-all group">
                   <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
-                    <h4 className="text-xl font-bold text-slate-800 group-hover:text-rose-700 transition-colors flex items-center gap-2">
-                       <span className="w-8 h-8 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center text-xs font-bold">{i+1}</span>
+                    <h4 className="text-xl font-bold text-slate-800 dark:text-white group-hover:text-rose-700 dark:group-hover:text-rose-400 transition-colors flex items-center gap-2">
+                       <span className="w-8 h-8 rounded-full bg-rose-100 dark:bg-rose-900/50 text-rose-600 dark:text-rose-300 flex items-center justify-center text-xs font-bold">{i+1}</span>
                        {algo.name}
                     </h4>
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                     <div>
                       <h5 className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-3">Theoretical Overview</h5>
-                      <p className="text-sm text-slate-600 leading-relaxed">{algo.description}</p>
+                      <p className="text-sm text-slate-600 dark:text-gray-300 leading-relaxed">{algo.description}</p>
                     </div>
-                    <div className="p-5 bg-white border border-slate-100 rounded-2xl">
+                    <div className="p-5 bg-white dark:bg-gray-800 border border-slate-100 dark:border-gray-700 rounded-2xl">
                       <h5 className="text-[10px] font-bold text-rose-500 uppercase tracking-widest mb-3 flex items-center gap-1.5"><Code2 size={12}/> Implementation Logic</h5>
-                      <p className="text-xs text-slate-500 font-mono leading-relaxed bg-slate-50 p-3 rounded-lg">{algo.implementationLogic}</p>
+                      <p className="text-xs text-slate-500 dark:text-gray-300 font-mono leading-relaxed bg-slate-50 dark:bg-gray-900 p-3 rounded-lg">{algo.implementationLogic}</p>
                     </div>
                   </div>
                 </div>
