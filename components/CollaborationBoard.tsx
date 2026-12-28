@@ -542,10 +542,10 @@ const MilestonesTab: React.FC<{
 // ════════════════════════════════════════════════════════════════════════════
 
 const COLUMNS: { key: Task['status']; label: string; color: string; icon: React.ReactNode }[] = [
-  { key: 'todo', label: 'To Do', color: 'border-slate-300 bg-slate-50', icon: <Circle size={14} className="text-slate-400" /> },
-  { key: 'in-progress', label: 'In Progress', color: 'border-blue-300 bg-blue-50', icon: <Timer size={14} className="text-blue-500" /> },
-  { key: 'done', label: 'Done', color: 'border-emerald-300 bg-emerald-50', icon: <CheckCircle2 size={14} className="text-emerald-500" /> },
-  { key: 'blocked', label: 'Blocked', color: 'border-red-300 bg-red-50', icon: <Shield size={14} className="text-red-500" /> },
+  { key: 'todo', label: 'To Do', color: 'border-slate-300/80 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-900/60', icon: <Circle size={14} className="text-slate-400" /> },
+  { key: 'in-progress', label: 'In Progress', color: 'border-blue-300/80 dark:border-blue-900/60 bg-blue-50/60 dark:bg-blue-950/20', icon: <Timer size={14} className="text-blue-500" /> },
+  { key: 'done', label: 'Done', color: 'border-emerald-300/80 dark:border-emerald-900/60 bg-emerald-50/60 dark:bg-emerald-950/20', icon: <CheckCircle2 size={14} className="text-emerald-500" /> },
+  { key: 'blocked', label: 'Blocked', color: 'border-rose-300/80 dark:border-rose-900/60 bg-rose-50/60 dark:bg-rose-950/20', icon: <Shield size={14} className="text-rose-500" /> },
 ];
 
 const CollaborationBoard: React.FC<Props> = ({ project, onUpdateProject, teamMembers, currentUser }) => {
@@ -790,41 +790,41 @@ const CollaborationBoard: React.FC<Props> = ({ project, onUpdateProject, teamMem
   // ═══════════════════════════════════════════════════════════════════════════
 
   return (
-    <div className="space-y-6">
+    <div className="max-w-7xl mx-auto space-y-5">
       {/* ── Header ── */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 className="text-2xl font-bold text-slate-800 flex items-center gap-3">
-            <Users size={24} className="text-indigo-600" />
+          <h2 className="text-xl font-semibold text-slate-900 dark:text-white flex items-center gap-2.5">
+            <Users size={20} className="text-indigo-600 dark:text-indigo-400" />
             Team Collaboration
           </h2>
-          <p className="text-sm text-slate-500 mt-1">
+          <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
             {totalTasks} tasks • {doneTasks} completed • {milestones.length} milestones
           </p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5">
           <NotificationBell />
           <button
             onClick={generateTasks}
             disabled={isGenerating}
-            className="flex items-center gap-2 px-5 py-2.5 bg-indigo-600 text-white rounded-xl text-sm font-semibold hover:bg-indigo-700 transition-colors disabled:opacity-60 shadow-lg shadow-indigo-200"
+            className="flex items-center gap-1.5 px-4 py-2 bg-indigo-600 text-white rounded-xl text-xs font-semibold hover:bg-indigo-700 transition-colors disabled:opacity-60 shadow-sm"
           >
-            {isGenerating ? <Loader2 size={16} className="animate-spin" /> : <Zap size={16} />}
+            {isGenerating ? <Loader2 size={14} className="animate-spin" /> : <Zap size={14} />}
             {isGenerating ? 'Generating…' : tasks.length > 0 ? 'Regenerate Tasks' : 'AI Generate Tasks'}
           </button>
         </div>
       </div>
 
       {/* ── Tabs ── */}
-      <div className="flex gap-1 bg-slate-100 rounded-xl p-1">
+      <div className="flex gap-1 bg-slate-100 dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 rounded-xl p-1">
         {tabs.map(tab => (
           <button
             key={tab.key}
             onClick={() => setActiveTab(tab.key)}
-            className={`flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-medium transition-all flex-1 justify-center ${
+            className={`flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold transition-all flex-1 justify-center ${
               activeTab === tab.key
-                ? 'bg-white dark:bg-gray-200 text-indigo-700 dark:text-gray-900 shadow-sm'
-                : 'text-slate-500 hover:text-slate-700'
+                ? 'bg-white dark:bg-zinc-800 text-indigo-700 dark:text-white shadow-sm'
+                : 'text-slate-500 dark:text-zinc-400 hover:text-slate-700 dark:hover:text-white'
             }`}
           >
             {tab.icon}
@@ -845,24 +845,24 @@ const CollaborationBoard: React.FC<Props> = ({ project, onUpdateProject, teamMem
       {activeTab === 'analytics' && (
         <div className="space-y-6">
           {/* Summary cards */}
-          <div className="grid grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             {[
-              { label: 'Total Tasks', value: totalTasks, color: 'text-indigo-600 bg-indigo-50', icon: <BarChart3 size={18} /> },
-              { label: 'Completed', value: doneTasks, color: 'text-emerald-600 bg-emerald-50', icon: <CheckCircle2 size={18} /> },
-              { label: 'In Progress', value: tasks.filter(t => t.status === 'in-progress').length, color: 'text-blue-600 bg-blue-50', icon: <Timer size={18} /> },
-              { label: 'Blocked', value: tasks.filter(t => t.status === 'blocked').length, color: 'text-red-600 bg-red-50', icon: <Shield size={18} /> },
+              { label: 'Total Tasks', value: totalTasks, color: 'text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/50', icon: <BarChart3 size={16} /> },
+              { label: 'Completed', value: doneTasks, color: 'text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50', icon: <CheckCircle2 size={16} /> },
+              { label: 'In Progress', value: tasks.filter(t => t.status === 'in-progress').length, color: 'text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/50', icon: <Timer size={16} /> },
+              { label: 'Blocked', value: tasks.filter(t => t.status === 'blocked').length, color: 'text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/50', icon: <Shield size={16} /> },
             ].map(stat => (
-              <div key={stat.label} className="bg-white dark:bg-gray-200 rounded-xl border border-slate-200 dark:border-gray-300 p-5">
-                <div className={`w-10 h-10 rounded-xl flex items-center justify-center mb-3 ${stat.color}`}>{stat.icon}</div>
-                <p className="text-2xl font-bold text-slate-800 dark:text-gray-900">{stat.value}</p>
-                <p className="text-xs text-slate-500 dark:text-gray-700 mt-1">{stat.label}</p>
+              <div key={stat.label} className="bg-white dark:bg-zinc-900 rounded-xl border border-slate-200/80 dark:border-zinc-800 p-4">
+                <div className={`w-8 h-8 rounded-lg flex items-center justify-center mb-2.5 ${stat.color}`}>{stat.icon}</div>
+                <p className="text-xl font-bold tabular-nums text-slate-900 dark:text-white">{stat.value}</p>
+                <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">{stat.label}</p>
               </div>
             ))}
           </div>
 
           {/* Team workload */}
-          <div className="bg-white dark:bg-gray-200 rounded-xl border border-slate-200 dark:border-gray-300 p-5">
-            <h4 className="font-bold text-slate-800 dark:text-gray-900 mb-4">Team Workload</h4>
+          <div className="bg-white dark:bg-zinc-900 rounded-xl border border-slate-200/80 dark:border-zinc-800 p-5">
+            <h4 className="text-sm font-semibold text-slate-800 dark:text-white mb-4">Team Workload</h4>
             <div className="space-y-3">
               {teamList.map(member => {
                 const memberTasks = tasks.filter(t => t.assignedTo === member && !t.subtasks?.length);
@@ -870,11 +870,11 @@ const CollaborationBoard: React.FC<Props> = ({ project, onUpdateProject, teamMem
                 const pct = memberTasks.length > 0 ? Math.round((done / memberTasks.length) * 100) : 0;
                 return (
                   <div key={member} className="flex items-center gap-4">
-                    <div className="w-20 text-sm font-medium text-slate-700 dark:text-gray-900">{member}</div>
-                    <div className="flex-1 bg-slate-100 dark:bg-gray-100 rounded-full h-3">
-                      <div className="bg-indigo-500 rounded-full h-3 transition-all duration-500" style={{ width: `${pct}%` }} />
+                    <div className="w-24 text-xs font-medium text-slate-700 dark:text-zinc-200 truncate">{member}</div>
+                    <div className="flex-1 bg-slate-100 dark:bg-zinc-800 rounded-full h-2">
+                      <div className="bg-indigo-500 rounded-full h-2 transition-all duration-500" style={{ width: `${pct}%` }} />
                     </div>
-                    <span className="text-xs text-slate-500 dark:text-gray-700 w-16 text-right">{done}/{memberTasks.length}</span>
+                    <span className="text-xs text-slate-500 dark:text-zinc-400 w-14 text-right tabular-nums">{done}/{memberTasks.length}</span>
                   </div>
                 );
               })}
@@ -882,22 +882,22 @@ const CollaborationBoard: React.FC<Props> = ({ project, onUpdateProject, teamMem
           </div>
 
           {/* Critical path tasks */}
-          <div className="bg-white dark:bg-gray-200 rounded-xl border border-slate-200 dark:border-gray-300 p-5">
-            <h4 className="font-bold text-slate-800 dark:text-gray-900 mb-4 flex items-center gap-2">
-              <Flame size={16} className="text-orange-500" /> Critical Path Tasks
+          <div className="bg-white dark:bg-zinc-900 rounded-xl border border-slate-200/80 dark:border-zinc-800 p-5">
+            <h4 className="text-sm font-semibold text-slate-800 dark:text-white mb-4 flex items-center gap-2">
+              <Flame size={15} className="text-orange-500" /> Critical Path Tasks
             </h4>
             <div className="space-y-2">
               {tasks.filter(t => t.criticalPath).length === 0 ? (
-                <p className="text-sm text-slate-400 py-4 text-center">No critical path identified yet</p>
+                <p className="text-xs text-slate-400 py-4 text-center">No critical path identified yet</p>
               ) : (
                 tasks.filter(t => t.criticalPath).map(t => (
-                  <div key={t.id} className="flex items-center gap-3 px-3 py-2 bg-orange-50 border border-orange-100 rounded-lg">
+                  <div key={t.id} className="flex items-center gap-3 px-3 py-2 bg-orange-50/70 dark:bg-orange-950/30 border border-orange-200/70 dark:border-orange-900/60 rounded-lg">
                     <Flame size={13} className="text-orange-500 shrink-0" />
-                    <span className="text-sm text-slate-700 dark:text-gray-900 font-medium flex-1">{t.title}</span>
+                    <span className="text-xs text-slate-800 dark:text-zinc-100 font-medium flex-1">{t.title}</span>
                     <span className={`text-[10px] px-2 py-0.5 rounded-full font-semibold ${
-                      t.status === 'done' ? 'bg-emerald-100 text-emerald-700' :
-                      t.status === 'in-progress' ? 'bg-blue-100 text-blue-700' :
-                      'bg-slate-100 text-slate-600'
+                      t.status === 'done' ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300' :
+                      t.status === 'in-progress' ? 'bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300' :
+                      'bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300'
                     }`}>{t.status}</span>
                   </div>
                 ))
@@ -910,17 +910,17 @@ const CollaborationBoard: React.FC<Props> = ({ project, onUpdateProject, teamMem
       {activeTab === 'board' && (
         <>
           {tasks.length === 0 ? (
-            <div className="text-center py-20">
-              <div className="w-20 h-20 bg-indigo-50 rounded-2xl flex items-center justify-center mx-auto mb-4">
-                <Zap size={32} className="text-indigo-400" />
+            <div className="text-center py-16 bg-white dark:bg-zinc-900 rounded-2xl border border-dashed border-slate-300 dark:border-zinc-800">
+              <div className="w-14 h-14 bg-indigo-50 dark:bg-indigo-950/50 rounded-2xl flex items-center justify-center mx-auto mb-3">
+                <Zap size={24} className="text-indigo-500" />
               </div>
-              <h3 className="text-lg font-bold text-slate-700">No Tasks Yet</h3>
-              <p className="text-sm text-slate-500 mt-2 max-w-md mx-auto">
+              <h3 className="text-base font-semibold text-slate-800 dark:text-white">No Tasks Yet</h3>
+              <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1.5 max-w-md mx-auto">
                 Click "AI Generate Tasks" to have AI break down your project into actionable tasks with dependencies, priorities, and schedules.
               </p>
             </div>
           ) : (
-            <div className="grid grid-cols-4 gap-5">
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
               {COLUMNS.map(col => {
                 const colTasks = tasks
                   .filter(t => t.status === col.key && !t.parentTaskId)
@@ -931,17 +931,17 @@ const CollaborationBoard: React.FC<Props> = ({ project, onUpdateProject, teamMem
                     key={col.key}
                     onDragOver={e => e.preventDefault()}
                     onDrop={() => handleDrop(col.key)}
-                    className={`rounded-xl border-2 border-dashed p-3 min-h-[400px] ${col.color} transition-all`}
+                    className={`rounded-2xl border border-dashed p-3 min-h-[380px] ${col.color} transition-all`}
                   >
-                    <div className="flex items-center gap-2 mb-4 px-1">
+                    <div className="flex items-center gap-2 mb-3 px-1">
                       {col.icon}
-                      <span className="text-sm font-bold text-slate-700">{col.label}</span>
-                      <span className="ml-auto text-xs bg-white/80 dark:bg-gray-100 px-2 py-0.5 rounded-full font-semibold text-slate-500 dark:text-gray-700">
+                      <span className="text-xs font-semibold text-slate-700 dark:text-zinc-200">{col.label}</span>
+                      <span className="ml-auto text-[11px] bg-white/90 dark:bg-zinc-800 px-2 py-0.5 rounded-full font-semibold text-slate-600 dark:text-zinc-300">
                         {colTasks.length}
                       </span>
                     </div>
 
-                    <div className="space-y-3">
+                    <div className="space-y-2.5">
                       {colTasks.map(task => {
                         const isExpanded = expandedTask === task.id;
 
@@ -950,7 +950,7 @@ const CollaborationBoard: React.FC<Props> = ({ project, onUpdateProject, teamMem
                             key={task.id}
                             draggable
                             onDragStart={() => handleDragStart(task.id)}
-                            className="bg-white dark:bg-gray-200 rounded-xl border border-slate-200 dark:border-gray-300 p-3 cursor-grab active:cursor-grabbing hover:shadow-md transition-all group"
+                            className="bg-white dark:bg-zinc-900 rounded-xl border border-slate-200/80 dark:border-zinc-800 p-3 cursor-grab active:cursor-grabbing hover:border-indigo-400 dark:hover:border-indigo-500 transition-all group"
                           >
                             {/* Header */}
                             <div className="flex items-start gap-2">
@@ -958,9 +958,9 @@ const CollaborationBoard: React.FC<Props> = ({ project, onUpdateProject, teamMem
                                 {isExpanded ? <ChevronDown size={14} className="text-slate-400" /> : <ChevronRight size={14} className="text-slate-400" />}
                               </button>
                               <div className="flex-1 min-w-0">
-                                <p className="text-sm font-semibold text-slate-800 leading-tight">{task.title}</p>
+                                <p className="text-xs font-semibold text-slate-800 dark:text-white leading-snug">{task.title}</p>
                                 {task.criticalPath && (
-                                  <span className="inline-flex items-center gap-1 text-[9px] font-bold text-orange-600 bg-orange-50 px-1.5 py-0.5 rounded mt-1">
+                                  <span className="inline-flex items-center gap-1 text-[9px] font-bold text-orange-600 dark:text-orange-400 bg-orange-50 dark:bg-orange-950/50 px-1.5 py-0.5 rounded mt-1">
                                     <Flame size={9} /> CRITICAL
                                   </span>
                                 )}
@@ -973,15 +973,15 @@ const CollaborationBoard: React.FC<Props> = ({ project, onUpdateProject, teamMem
 
                             {/* Tags */}
                             {task.tags.length > 0 && (
-                              <div className="flex flex-wrap gap-1 mt-2 ml-6">
+                              <div className="flex flex-wrap gap-1 mt-2 ml-5">
                                 {task.tags.slice(0, 3).map(tag => (
-                                  <span key={tag} className="text-[10px] px-2 py-0.5 bg-slate-100 text-slate-500 rounded-full">{tag}</span>
+                                  <span key={tag} className="text-[10px] px-2 py-0.5 bg-slate-100 dark:bg-zinc-800 text-slate-500 dark:text-zinc-300 rounded-full">{tag}</span>
                                 ))}
                               </div>
                             )}
 
                             {/* Meta row */}
-                            <div className="flex items-center gap-2 mt-2 ml-6 text-[11px] text-slate-400">
+                            <div className="flex items-center gap-2 mt-2 ml-5 text-[11px] text-slate-400 dark:text-zinc-400">
                               <span className={`px-1.5 py-0.5 rounded border text-[10px] font-semibold ${getPriorityColor(task.priority)}`}>
                                 {task.priority}
                               </span>
@@ -996,11 +996,11 @@ const CollaborationBoard: React.FC<Props> = ({ project, onUpdateProject, teamMem
                             </div>
 
                             {/* Assignee */}
-                            <div className="flex items-center gap-2 mt-2 ml-6">
-                              <div className="w-5 h-5 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center text-[10px] font-bold">
+                            <div className="flex items-center gap-2 mt-2 ml-5">
+                              <div className="w-5 h-5 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-[10px] font-bold">
                                 {task.assignedTo.charAt(0).toUpperCase()}
                               </div>
-                              <span className="text-[11px] text-slate-500">{task.assignedTo}</span>
+                              <span className="text-[11px] text-slate-500 dark:text-zinc-400">{task.assignedTo}</span>
                             </div>
 
                             {/* Attachments preview */}

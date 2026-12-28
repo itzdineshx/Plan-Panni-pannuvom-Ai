@@ -343,24 +343,23 @@ const AIChatbot: React.FC<Props> = ({ project }) => {
     return (
       <button
         onClick={() => setIsOpen(true)}
-        className="fixed bottom-6 right-6 z-[9999] group transition-transform hover:scale-105"
+        className="fixed bottom-4 right-4 z-[9999] group transition-transform hover:scale-105"
         title="Ask Plan Panni Pannuvom AI"
       >
-        <div className="relative w-24 h-24 flex items-center justify-center">
+        <div className="relative w-16 h-16 flex items-center justify-center">
           {/* Three.js Particle Orb */}
           <div className="absolute inset-0 pointer-events-none">
              <ParticleOrb className="w-full h-full" />
           </div>
           
           {/* Subtle Center Icon (Optional, keeps it grounded) */}
-          <div className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-80 group-hover:opacity-100 transition-opacity">
-            <Sparkles size={24} className="text-white drop-shadow-md" />
+          <div className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-85 group-hover:opacity-100 transition-opacity">
+            <Sparkles size={18} className="text-white drop-shadow-md" />
           </div>
           
           {/* Label tooltip */}
-          <div className="absolute bottom-full right-0 mb-4 px-3 py-1.5 bg-slate-800 text-white text-xs font-medium rounded-lg whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none shadow-lg">
+          <div className="absolute bottom-full right-0 mb-2 px-3 py-1.5 bg-zinc-900 text-white text-xs font-medium rounded-lg whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none shadow-lg border border-zinc-700">
             Ask AI Assistant
-            <div className="absolute top-full right-5 w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent border-t-slate-800" />
           </div>
         </div>
       </button>
@@ -369,11 +368,11 @@ const AIChatbot: React.FC<Props> = ({ project }) => {
 
   // ── Full-page Chat (open state) ───────────────────────────────────────
   return (
-    <div className="fixed inset-0 z-[9999] flex flex-col bg-slate-50/95 backdrop-blur-xl animate-in fade-in zoom-in-95 duration-300">
+    <div className="fixed inset-0 z-[9999] flex flex-col bg-slate-50/95 dark:bg-zinc-950/95 backdrop-blur-xl animate-in fade-in zoom-in-95 duration-200">
       {/* ── Header ──────────────────────────────────────────────────── */}
-      <header className="shrink-0 bg-white dark:bg-black border-b border-slate-200 dark:border-gray-700 px-6 py-4 flex items-center justify-between">
+      <header className="shrink-0 bg-white dark:bg-zinc-950 border-b border-slate-200 dark:border-zinc-800 px-5 py-3 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="relative w-10 h-10">
+          <div className="relative w-9 h-9">
             <div className="absolute inset-[-3px] rounded-full border border-indigo-300/25 orbit-ring" style={{ animationDuration: '4s' }} />
             <div className="absolute inset-0 flex items-center justify-center">
               <div className="orbit-dot-1" style={{ animationDuration: '2.5s' }}>
@@ -385,34 +384,34 @@ const AIChatbot: React.FC<Props> = ({ project }) => {
                 <div className="w-1 h-1 rounded-full bg-violet-400" />
               </div>
             </div>
-            <div className="absolute inset-0 bg-gradient-to-br from-indigo-600 via-violet-600 to-purple-600 rounded-xl flex items-center justify-center shadow-lg shadow-indigo-200/50 border border-white/10">
-              <Sparkles size={18} className="text-white" />
+            <div className="absolute inset-0 bg-gradient-to-br from-indigo-600 via-violet-600 to-purple-600 rounded-xl flex items-center justify-center shadow-sm border border-white/10">
+              <Sparkles size={16} className="text-white" />
             </div>
           </div>
           <div>
-            <h2 className="text-lg font-bold text-slate-800 leading-tight">Plan Panni Pannuvom AI</h2>
-            <div className="flex items-center gap-2">
+            <h2 className="text-base font-semibold text-slate-900 dark:text-white leading-tight">Plan Panni Pannuvom AI</h2>
+            <div className="flex items-center gap-1.5">
               <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-              <span className="text-[11px] text-slate-400 font-medium">
+              <span className="text-[11px] text-slate-500 dark:text-zinc-400 font-medium">
                 {project ? `Context: ${project.title}` : 'General Assistant'}
               </span>
             </div>
           </div>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5">
           <button
             onClick={clearChat}
-            className="p-2 text-slate-400 hover:text-rose-500 hover:bg-rose-50 rounded-lg transition-all"
+            className="p-2 text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-lg transition-all"
             title="Clear chat"
           >
-            <Trash2 size={18} />
+            <Trash2 size={16} />
           </button>
           <button
             onClick={() => setIsOpen(false)}
-            className="p-2 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition-all"
+            className="p-2 text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-zinc-800 rounded-lg transition-all"
             title="Close"
           >
-            <X size={20} />
+            <X size={18} />
           </button>
         </div>
       </header>
@@ -432,12 +431,12 @@ const AIChatbot: React.FC<Props> = ({ project }) => {
                  <ParticleOrb className="w-full h-full" analyserRef={analyserRef} />
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full max-w-lg">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 w-full max-w-lg">
                 {SUGGESTION_CHIPS.map((chip, i) => (
                   <button
                     key={i}
                     onClick={() => sendMessage(chip.label)}
-                    className="flex items-center gap-2.5 px-4 py-3 bg-white dark:bg-gray-800 border border-slate-200 dark:border-gray-700 rounded-2xl text-sm text-slate-600 dark:text-gray-200 hover:border-indigo-300 hover:bg-indigo-50/50 hover:text-indigo-700 transition-all text-left group"
+                    className="flex items-center gap-2.5 px-3.5 py-2.5 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-xl text-xs font-medium text-slate-700 dark:text-zinc-200 hover:border-indigo-400 dark:hover:border-indigo-500 hover:bg-indigo-50/50 dark:hover:bg-zinc-800 transition-all text-left group"
                   >
                     <span className="text-slate-400 group-hover:text-indigo-500 transition-colors">{chip.icon}</span>
                     {chip.label}
@@ -564,9 +563,9 @@ const AIChatbot: React.FC<Props> = ({ project }) => {
       )}
 
       {/* ── Input Area ──────────────────────────────────────────────── */}
-      <div className="shrink-0 border-t border-slate-200 dark:border-gray-700 bg-white dark:bg-gray-800">
-        <div className="max-w-3xl mx-auto px-4 py-4">
-          <div className="relative bg-slate-50 dark:bg-gray-700 border border-slate-200 dark:border-gray-700 rounded-2xl focus-within:border-indigo-400 focus-within:ring-2 focus-within:ring-indigo-100 transition-all">
+      <div className="shrink-0 border-t border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-950">
+        <div className="max-w-3xl mx-auto px-4 py-3">
+          <div className="relative bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-500/20 transition-all">
             <textarea
               ref={inputRef}
               value={input}
@@ -574,7 +573,7 @@ const AIChatbot: React.FC<Props> = ({ project }) => {
               onKeyDown={handleKeyDown}
               placeholder="Ask anything about your project..."
               rows={1}
-              className="w-full resize-none bg-transparent px-4 py-3 pr-14 text-sm text-slate-800 dark:text-white placeholder-slate-400 dark:placeholder-gray-400 outline-none max-h-32 overflow-y-auto"
+              className="w-full resize-none bg-transparent px-4 py-3 pr-24 text-sm text-slate-800 dark:text-white placeholder-slate-400 dark:placeholder-zinc-500 outline-none max-h-32 overflow-y-auto"
               style={{ minHeight: '44px' }}
               onInput={(e) => {
                 const target = e.target as HTMLTextAreaElement;
@@ -582,28 +581,28 @@ const AIChatbot: React.FC<Props> = ({ project }) => {
                 target.style.height = Math.min(target.scrollHeight, 128) + 'px';
               }}
             />
-            <div className="absolute right-2 bottom-2 flex gap-2">
+            <div className="absolute right-2 bottom-2 flex gap-1.5">
                 <button
                 onClick={toggleVoiceInput}
-                className={`w-9 h-9 rounded-xl flex items-center justify-center transition-all ${
+                className={`w-8 h-8 rounded-lg flex items-center justify-center transition-all ${
                     isListening 
                     ? 'bg-rose-500 text-white animate-pulse shadow-rose-500/50 shadow-lg' 
-                    : 'bg-slate-100 text-slate-500 hover:bg-slate-200'
+                    : 'bg-slate-200/70 dark:bg-zinc-800 text-slate-500 dark:text-zinc-300 hover:bg-slate-200 dark:hover:bg-zinc-700'
                 }`}
                 title={isListening ? "Stop listening" : "Use voice input"}
                 >
-                {isListening ? <MicOff size={16} /> : <Mic size={16} />}
+                {isListening ? <MicOff size={15} /> : <Mic size={15} />}
                 </button>
                 <button
                 onClick={() => sendMessage()}
                 disabled={!input.trim() || isLoading}
-                className="w-9 h-9 bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-xl flex items-center justify-center transition-all shadow-sm disabled:shadow-none"
+                className="w-8 h-8 bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-200 dark:disabled:bg-zinc-800 disabled:text-slate-400 text-white rounded-lg flex items-center justify-center transition-all shadow-sm disabled:shadow-none"
                 >
-                {isLoading ? <Loader2 size={16} className="animate-spin" /> : <Send size={15} />}
+                {isLoading ? <Loader2 size={15} className="animate-spin" /> : <Send size={14} />}
                 </button>
             </div>
           </div>
-          <p className="text-[10px] text-slate-300 text-center mt-2">
+          <p className="text-[10px] text-slate-400 dark:text-zinc-500 text-center mt-1.5">
             Plan Panni Pannuvom AI can make mistakes. Verify important information independently.
           </p>
         </div>
