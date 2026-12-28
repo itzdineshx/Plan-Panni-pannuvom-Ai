@@ -1,4 +1,4 @@
-import React, { useRef, useMemo } from 'react';
+import React, { useRef, useMemo, useState } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 
@@ -91,18 +91,33 @@ interface OrbProps {
 }
 
 const ParticleOrb: React.FC<OrbProps> = ({ className, analyserRef }) => {
+  const [contextLost, setContextLost] = useState(false);
+
+  if (contextLost) {
+    return (
+      <div className={`${className || ''} flex items-center justify-center`}>
+        <div className="w-24 h-24 rounded-full bg-gradient-to-tr from-indigo-600 via-cyan-500 to-violet-500 animate-pulse shadow-lg shadow-indigo-500/40" />
+      </div>
+    );
+  }
+
   return (
     <div className={className}>
       <Canvas
-        camera={{ position: [0, 0, 6], fov: 60 }} // Camera pulled back slightly for larger orb presence
+        camera={{ position: [0, 0, 6], fov: 60 }}
         gl={{ alpha: true, antialias: true }}
-        dpr={[1, 2]} 
+        dpr={[1, 2]}
+        onCreated={({ gl }) => {
+          gl.domElement.addEventListener('webglcontextlost', (e) => {
+            e.preventDefault();
+            setContextLost(true);
+          });
+        }}
       >
         <ambientLight intensity={0.5} />
-        <ParticleSphere color="#3b82f6" analyserRef={analyserRef} /> {/* Blue-500 */}
-        <ParticleSphere color="#06b6d4" count={1000} analyserRef={analyserRef} /> {/* Cyan-500 */}
-        {/* Added a third layer for more density/complexity */}
-        <ParticleSphere color="#8b5cf6" count={500} analyserRef={analyserRef} /> {/* Violet-500 */}
+        <ParticleSphere color="#3b82f6" analyserRef={analyserRef} />
+        <ParticleSphere color="#06b6d4" count={1000} analyserRef={analyserRef} />
+        <ParticleSphere color="#8b5cf6" count={500} analyserRef={analyserRef} />
       </Canvas>
     </div>
   );

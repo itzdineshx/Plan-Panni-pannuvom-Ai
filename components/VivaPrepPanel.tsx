@@ -13,7 +13,10 @@ import {
   Database,
   RotateCcw,
   Trash2,
-  Download
+  Download,
+  GraduationCap,
+  CheckCircle2,
+  Eye
 } from 'lucide-react';
 import { geminiService } from '../services/geminiService';
 import { exportVivaQuestionsPDF } from '../services/exportService';
@@ -57,6 +60,10 @@ const VivaPrepPanel: React.FC<Props> = ({ project }) => {
   const [error, setError] = useState<string | null>(null);
   const [expandedIndex, setExpandedIndex] = useState<number | null>(null);
   const [fromCache, setFromCache] = useState(false);
+  const [quizMode, setQuizMode] = useState(false);
+  const [quizIndex, setQuizIndex] = useState(0);
+  const [quizRevealed, setQuizRevealed] = useState(false);
+  const [quizStats, setQuizStats] = useState<Record<number, 'got' | 'review'>>({});
   const hasFetchedRef = useRef(false);
 
   const fetchQuestions = async (forceRegenerate = false) => {
@@ -125,6 +132,21 @@ const VivaPrepPanel: React.FC<Props> = ({ project }) => {
             <>
               <button
                 onClick={() => {
+                  setQuizMode(prev => !prev);
+                  setQuizIndex(0);
+                  setQuizRevealed(false);
+                }}
+                className={`flex items-center gap-2 font-bold px-4 py-2 rounded-xl transition-all border ${
+                  quizMode
+                    ? 'bg-emerald-600 text-white border-emerald-600 hover:bg-emerald-700'
+                    : 'text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800 hover:bg-emerald-50 dark:hover:bg-emerald-950/40'
+                }`}
+              >
+                <GraduationCap size={16} />
+                {quizMode ? 'Exit Quiz' : 'Mock Quiz'}
+              </button>
+              <button
+                onClick={() => {
                   exportVivaQuestionsPDF(project.title, questions);
                   toast.success('Viva Q&A exported as PDF');
                 }}
@@ -173,6 +195,65 @@ const VivaPrepPanel: React.FC<Props> = ({ project }) => {
         <div className="bg-white dark:bg-gray-200 p-20 rounded-[32px] border border-slate-200 dark:border-gray-300 flex flex-col items-center justify-center">
           <Loader2 size={48} className="text-indigo-600 animate-spin mb-4" />
           <p className="text-slate-500 dark:text-gray-700 font-medium">Analyzing project for potential questions...</p>
+        </div>
+      ) : quizMode && questions.length > 0 ? (
+        <div className="bg-white dark:bg-gray-800 border border-slate-200 dark:border-gray-700 rounded-[32px] p-8 space-y-6 shadow-sm">
+          <div className="flex items-center justify-between text-xs font-bold text-slate-500 dark:text-gray-400">
+            <span>Question {quizIndex + 1} of {questions.length}</span>
+            <span className="text-emerald-600 dark:text-emerald-400">
+              Confident: {Object.values(quizStats).filter(v => v === 'got').length} • Review: {Object.values(quizStats).filter(v => v === 'review').length}
+            </span>
+          </div>
+          <div className="w-full h-2 bg-slate-100 dark:bg-gray-700 rounded-full overflow-hidden">
+            <div
+              className="h-full bg-indigo-600 transition-all duration-300"
+              style={{ width: `${((quizIndex + 1) / questions.length) * 100}%` }}
+            />
+          </div>
+          <h3 className="text-xl font-bold text-slate-900 dark:text-white leading-snug">
+            {questions[quizIndex].question}
+          </h3>
+          {!quizRevealed ? (
+            <button
+              onClick={() => setQuizRevealed(true)}
+              className="w-full py-4 rounded-2xl bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 font-bold text-sm border border-indigo-200 dark:border-indigo-800 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition-colors flex items-center justify-center gap-2"
+            >
+              <Eye size={16} /> Reveal Suggested Answer
+            </button>
+          ) : (
+            <div className="space-y-4">
+              <div className="bg-emerald-50/70 dark:bg-emerald-950/30 p-5 rounded-2xl border border-emerald-200 dark:border-emerald-800">
+                <p className="text-xs font-bold text-emerald-700 dark:text-emerald-400 uppercase mb-1">Simple Answer</p>
+                <p className="text-sm text-slate-700 dark:text-gray-200">{questions[quizIndex].answerSimple}</p>
+              </div>
+              <div className="bg-indigo-50/70 dark:bg-indigo-950/30 p-5 rounded-2xl border border-indigo-200 dark:border-indigo-800">
+                <p className="text-xs font-bold text-indigo-700 dark:text-indigo-400 uppercase mb-1">Advanced Academic Answer</p>
+                <p className="text-sm text-slate-700 dark:text-gray-200">{questions[quizIndex].answerAdvanced}</p>
+              </div>
+              <div className="grid grid-cols-2 gap-3 pt-2">
+                <button
+                  onClick={() => {
+                    setQuizStats(prev => ({ ...prev, [quizIndex]: 'review' }));
+                    setQuizRevealed(false);
+                    setQuizIndex(prev => (prev + 1) % questions.length);
+                  }}
+                  className="py-3 rounded-xl border border-amber-300 dark:border-amber-700 text-amber-700 dark:text-amber-300 font-bold text-sm hover:bg-amber-50 dark:hover:bg-amber-950/30"
+                >
+                  Review Again
+                </button>
+                <button
+                  onClick={() => {
+                    setQuizStats(prev => ({ ...prev, [quizIndex]: 'got' }));
+                    setQuizRevealed(false);
+                    setQuizIndex(prev => (prev + 1) % questions.length);
+                  }}
+                  className="py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm flex items-center justify-center gap-2"
+                >
+                  <CheckCircle2 size={16} /> Got It!
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       ) : (
         <div className="space-y-4">

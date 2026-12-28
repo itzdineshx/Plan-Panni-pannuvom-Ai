@@ -20,6 +20,7 @@ import {
 import {
   uploadFile, getAttachmentIcon, formatBytes,
 } from '../services/fileUploadService';
+import { toast } from '../services/toastService';
 
 interface Props {
   project: Project;
@@ -255,7 +256,7 @@ const FileUploadZone: React.FC<{
         onUpload(att);
       }
     } catch (err: any) {
-      alert(err.message || 'Upload failed');
+      toast.error(err.message || 'Upload failed');
     } finally {
       setUploading(false);
     }

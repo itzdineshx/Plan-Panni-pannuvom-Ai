@@ -24,6 +24,7 @@ import {
 } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
 import { downloadProjectSummaryReport, shareProjectSummary, exportProjectBackupJSON } from '../services/exportService';
+import { PROJECT_TEMPLATES } from '../services/templateService';
 import { toast } from '../services/toastService';
 
 interface Props {
@@ -34,6 +35,7 @@ interface Props {
   onNavigate?: (view: AppView) => void;
   onDeleteProject?: (id: string) => void;
   onImportProject?: (project: Project) => void;
+  ownerName?: string;
 }
 
 const ProjectDashboard: React.FC<Props> = ({
@@ -44,6 +46,7 @@ const ProjectDashboard: React.FC<Props> = ({
   onNavigate,
   onDeleteProject,
   onImportProject,
+  ownerName = 'Owner',
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const importInputRef = React.useRef<HTMLInputElement>(null);
@@ -160,6 +163,33 @@ const ProjectDashboard: React.FC<Props> = ({
             </>
           )}
         </div>
+
+        {onImportProject && (
+          <div className="mt-10 max-w-2xl w-full px-4">
+            <p className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-3">
+              Or start instantly with a template (no AI credits needed)
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-left">
+              {PROJECT_TEMPLATES.map(tpl => (
+                <button
+                  key={tpl.id}
+                  onClick={() => onImportProject(tpl.build(ownerName))}
+                  className="p-5 rounded-2xl bg-slate-50 dark:bg-gray-900/60 border border-slate-200 dark:border-gray-700 hover:border-indigo-400 dark:hover:border-indigo-500 transition-all group"
+                >
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-sm font-bold text-slate-800 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400">
+                      {tpl.name}
+                    </span>
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300">
+                      {tpl.badge}
+                    </span>
+                  </div>
+                  <p className="text-xs text-slate-500 dark:text-gray-400 leading-relaxed">{tpl.description}</p>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
     );
   }
@@ -440,8 +470,8 @@ const ProjectDashboard: React.FC<Props> = ({
             </div>
 
             {/* Progress Chart */}
-            <div className="h-[200px] w-full">
-              <ResponsiveContainer width="100%" height="100%">
+            <div className="h-[200px] min-h-[200px] w-full min-w-0">
+              <ResponsiveContainer width="100%" height="100%" minWidth={180} minHeight={180}>
                 <PieChart>
                   <Pie
                     data={taskStatusData}
@@ -480,8 +510,8 @@ const ProjectDashboard: React.FC<Props> = ({
         {!selectedProject && (
           <div className="bg-white p-8 rounded-3xl border border-slate-200 shadow-sm">
             <h3 className="text-xl font-bold text-slate-800 mb-8">Overall Progress</h3>
-            <div className="h-[250px] w-full">
-              <ResponsiveContainer width="100%" height="100%">
+            <div className="h-[250px] min-h-[250px] w-full min-w-0">
+              <ResponsiveContainer width="100%" height="100%" minWidth={180} minHeight={200}>
                 <BarChart data={data}>
                   <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
                   <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{fill: '#64748b', fontSize: 12}} dy={10} />

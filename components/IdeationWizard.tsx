@@ -34,6 +34,7 @@ import {
   TaskComplexity
 } from '../types';
 import { geminiService } from '../services/geminiService';
+import { toast } from '../services/toastService';
 
 interface Props {
   onComplete: (project: Project) => void;
@@ -45,6 +46,7 @@ const IdeationWizard: React.FC<Props> = ({ onComplete, currentUser, teamMembers 
   const [step, setStep] = useState(1);
   const [loading, setLoading] = useState(false);
   const [loadingStep, setLoadingStep] = useState<string>('');
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [academicIdeas, setAcademicIdeas] = useState<Partial<Project>[]>([]);
   const [trendingIdeas, setTrendingIdeas] = useState<Partial<Project>[]>([]);
   const [sources, setSources] = useState<Source[]>([]);
@@ -77,6 +79,7 @@ const IdeationWizard: React.FC<Props> = ({ onComplete, currentUser, teamMembers 
 
   const handleGenerateIdeas = async () => {
     setLoading(true);
+    setErrorMessage(null);
     setLoadingStep('Searching IEEE, Scholar, X, and News for trending problems...');
     try {
       const result = await geminiService.generateProjectIdeas(profile);
@@ -84,8 +87,10 @@ const IdeationWizard: React.FC<Props> = ({ onComplete, currentUser, teamMembers 
       setTrendingIdeas(result.trendingIdeas);
       setSources(result.sources);
       nextStep();
-    } catch (error) {
-      alert("Failed to generate ideas. Please try again.");
+    } catch (error: any) {
+      const msg = error?.message || 'Failed to generate ideas. Please try again.';
+      setErrorMessage(msg);
+      toast.error(msg);
     } finally {
       setLoading(false);
       setLoadingStep('');
@@ -95,6 +100,7 @@ const IdeationWizard: React.FC<Props> = ({ onComplete, currentUser, teamMembers 
   const handleSelectIdea = async (idea: Partial<Project>, id: string) => {
     setSelectedIdeaId(id);
     setLoading(true);
+    setErrorMessage(null);
     setLoadingStep('Generating deep documentation and architectural roadmap...');
     
     try {
@@ -181,7 +187,9 @@ const IdeationWizard: React.FC<Props> = ({ onComplete, currentUser, teamMembers 
       onComplete(fullProject);
     } catch (error: any) {
       console.error('Error finalizing project:', error);
-      alert(`Error finalizing project: ${error?.message || 'Unknown error. Check console for details.'}`);
+      const msg = `Error finalizing project: ${error?.message || 'Unknown error. Check console for details.'}`;
+      setErrorMessage(msg);
+      toast.error(msg);
     } finally {
       setLoading(false);
       setLoadingStep('');
@@ -276,15 +284,27 @@ const IdeationWizard: React.FC<Props> = ({ onComplete, currentUser, teamMembers 
         ))}
       </div>
 
-      <div className="bg-white dark:bg-gray-800 p-6 md:p-10 rounded-[32px] border border-slate-200 dark:border-gray-700 shadow-xl shadow-slate-200/50 relative overflow-hidden min-h-[500px]">
+      <div className="bg-white dark:bg-gray-800 p-6 md:p-10 rounded-[32px] border border-slate-200 dark:border-gray-700 shadow-xl shadow-slate-200/50 dark:shadow-none relative overflow-hidden min-h-[500px]">
+        {errorMessage && (
+          <div className="mb-6 flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-xs font-medium">
+            <span>{errorMessage}</span>
+            <button
+              onClick={() => setErrorMessage(null)}
+              className="shrink-0 font-bold underline hover:no-underline"
+              type="button"
+            >
+              Dismiss
+            </button>
+          </div>
+        )}
         {loading && (
-          <div className="absolute inset-0 z-50 bg-white/90 backdrop-blur-sm flex flex-col items-center justify-center p-8 text-center animate-in fade-in duration-300">
+          <div className="absolute inset-0 z-50 bg-white/90 dark:bg-gray-900/90 backdrop-blur-sm flex flex-col items-center justify-center p-8 text-center animate-in fade-in duration-300">
             <div className="relative mb-6">
-              <div className="w-16 h-16 border-4 border-indigo-100 border-t-indigo-600 rounded-full animate-spin" />
-              <Zap className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-indigo-600" size={24} />
+              <div className="w-16 h-16 border-4 border-indigo-100 dark:border-indigo-900 border-t-indigo-600 rounded-full animate-spin" />
+              <Zap className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-indigo-600 dark:text-indigo-400" size={24} />
             </div>
-            <h3 className="text-xl font-bold text-slate-800 mb-2">Architecting Your Project</h3>
-            <p className="text-slate-500 font-medium max-w-xs">{loadingStep}</p>
+            <h3 className="text-xl font-bold text-slate-800 dark:text-white mb-2">Architecting Your Project</h3>
+            <p className="text-slate-500 dark:text-gray-300 font-medium max-w-xs">{loadingStep}</p>
           </div>
         )}
 

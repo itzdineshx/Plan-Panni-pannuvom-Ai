@@ -46,6 +46,7 @@ import { rankTasks, computePriorityScore } from '../services/taskBreakdownServic
 import { checkTaskAlerts, checkDeadlineReminders } from '../services/notificationService';
 import { uploadFile, getAttachmentIcon, formatBytes } from '../services/fileUploadService';
 import { exportTasksToCsv, exportTasksToXlsx } from '../services/exportService';
+import { toast } from '../services/toastService';
 
 interface Props {
   project: Project;
@@ -130,8 +131,9 @@ const SortableTaskItem: React.FC<SortableTaskItemProps> = ({
         next.push(attachment);
       }
       onUpdate({ ...task, attachments: next });
+      toast.success('Attachment added to task');
     } catch (err: any) {
-      alert(err.message || 'Upload failed');
+      toast.error(err.message || 'Upload failed');
     } finally {
       setUploading(false);
     }

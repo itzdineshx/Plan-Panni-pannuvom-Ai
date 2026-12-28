@@ -18,7 +18,10 @@ import {
   Moon,
   Sun,
   CheckCheck,
-  Trash2
+  Trash2,
+  BookMarked,
+  Award,
+  Search
 } from 'lucide-react';
 import { AppView, Project, AppUser, AppNotification } from './types';
 import pppLogo from './ppp_logo.png';
@@ -26,6 +29,7 @@ import ProjectDashboard from './components/ProjectDashboard';
 import AuthScreen from './components/AuthScreen';
 import ProfileModal from './components/ProfileModal';
 import ToastContainer from './components/ToastContainer';
+import CommandPalette from './components/CommandPalette';
 
 const IdeationWizard = lazy(() => import('./components/IdeationWizard'));
 const GuidancePanel = lazy(() => import('./components/GuidancePanel'));
@@ -34,6 +38,8 @@ const CollaborationBoard = lazy(() => import('./components/CollaborationBoard'))
 const VivaPrepPanel = lazy(() => import('./components/VivaPrepPanel'));
 const AIChatbot = lazy(() => import('./components/AIChatbot'));
 const TaskManager = lazy(() => import('./components/TaskManager'));
+const LiteratureReviewPanel = lazy(() => import('./components/LiteratureReviewPanel'));
+const ReviewStudioPanel = lazy(() => import('./components/ReviewStudioPanel'));
 import { toast } from './services/toastService';
 import { getCurrentUser, getUsers, logoutUser } from './services/authService';
 import {
@@ -61,6 +67,7 @@ const App: React.FC = () => {
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [notifications, setNotifications] = useState<AppNotification[]>([]);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [commandOpen, setCommandOpen] = useState(false);
   const [loadedUserId, setLoadedUserId] = useState<string | null>(null);
   const headerMenusRef = useRef<HTMLDivElement>(null);
   const { theme, toggleTheme } = useTheme();
@@ -81,10 +88,16 @@ const App: React.FC = () => {
       }
     };
     const handleKeyDown = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        setCommandOpen(prev => !prev);
+        return;
+      }
       if (event.key === 'Escape') {
         setNotificationsOpen(false);
         setUserMenuOpen(false);
         setMobileNavOpen(false);
+        setCommandOpen(false);
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
@@ -208,6 +221,8 @@ const App: React.FC = () => {
     { id: 'docs', label: 'Documentation', icon: FileText, disabled: !selectedProject },
     { id: 'tasks', label: 'Task Manager', icon: ListChecks, disabled: !selectedProject },
     { id: 'collaboration', label: 'Team Space', icon: Users, disabled: !selectedProject },
+    { id: 'literature', label: 'Literature Review', icon: BookMarked, disabled: !selectedProject },
+    { id: 'review', label: 'Review Studio', icon: Award, disabled: !selectedProject },
     { id: 'viva', label: 'Viva Preparation', icon: MessageSquare, disabled: !selectedProject },
   ];
 
@@ -324,7 +339,17 @@ const App: React.FC = () => {
             )}
           </div>
           
-          <div ref={headerMenusRef} className="flex items-center gap-3 md:gap-6 shrink-0">
+          <div ref={headerMenusRef} className="flex items-center gap-2 md:gap-4 shrink-0">
+            <button
+              onClick={() => setCommandOpen(true)}
+              className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-gray-700 text-xs text-slate-500 dark:text-gray-400 hover:border-indigo-300 dark:hover:border-indigo-500 transition-colors"
+              aria-label="Open command palette"
+              title="Quick Jump (Ctrl+K)"
+            >
+              <Search size={14} />
+              <span className="hidden lg:inline">Quick Jump</span>
+              <kbd className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 dark:bg-gray-800 border border-slate-200 dark:border-gray-700">Ctrl+K</kbd>
+            </button>
             <button
               onClick={toggleTheme}
               className="p-2 text-slate-500 hover:bg-slate-50 dark:text-gray-400 dark:hover:bg-gray-800 rounded-lg transition-colors"
@@ -487,8 +512,9 @@ const App: React.FC = () => {
                 onImportProject={(imported) => {
                   setProjects(prev => [...prev, imported]);
                   setSelectedProjectId(imported.id);
-                  toast.success(`Imported "${imported.title}"`);
+                  toast.success(`Loaded "${imported.title}"`);
                 }}
+                ownerName={currentUser.fullName}
                 selectedProjectId={selectedProjectId}
               />
             )}
@@ -525,6 +551,16 @@ const App: React.FC = () => {
                 currentUser={currentUser}
               />
             )}
+            {activeView === 'literature' && selectedProject && (
+              <LiteratureReviewPanel project={selectedProject} />
+            )}
+            {activeView === 'review' && selectedProject && (
+              <ReviewStudioPanel
+                project={selectedProject}
+                teamMembers={teamMembers.map(member => member.fullName)}
+                onNavigate={setActiveView}
+              />
+            )}
             {activeView === 'viva' && selectedProject && (
               <VivaPrepPanel project={selectedProject} />
             )}
@@ -536,6 +572,16 @@ const App: React.FC = () => {
         <AIChatbot project={selectedProject} />
       </Suspense>
       <ToastContainer />
+      <CommandPalette
+        isOpen={commandOpen}
+        onClose={() => setCommandOpen(false)}
+        projects={projects}
+        selectedProject={selectedProject}
+        theme={theme}
+        onNavigate={setActiveView}
+        onSelectProject={setSelectedProjectId}
+        onToggleTheme={toggleTheme}
+      />
       {showProfile && (
         <ProfileModal
           user={currentUser}

@@ -228,4 +228,15 @@ export interface TaskBreakdown {
   subtasks: Omit<Task, 'id' | 'priorityScore' | 'scheduledStart' | 'scheduledEnd' | 'criticalPath'>[];
 }
 
-export type AppView = 'dashboard' | 'ideation' | 'guidance' | 'docs' | 'collaboration' | 'viva' | 'tasks';
+export interface SavedPaper {
+  id: string;
+  title: string;
+  authors: string[];
+  year: string;
+  venue: string;
+  url: string;
+  doi?: string;
+  notes?: string;
+}
+
+export type AppView = 'dashboard' | 'ideation' | 'guidance' | 'docs' | 'collaboration' | 'viva' | 'tasks' | 'literature' | 'review';
